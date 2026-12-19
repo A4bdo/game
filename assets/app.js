@@ -1790,6 +1790,11 @@
   function init() {
     load();
     applyParams();
+    // رقم الصفحة في اللينك لازم يشتغل من أول تحميل، مش بعد تنقّل
+    var bootRoute = parseHash();
+    if (bootRoute.route === "catalog" && bootRoute.params && bootRoute.params.p) {
+      view.page = Math.max(1, parseInt(bootRoute.params.p, 10) || 1);
+    }
     renderChips();
     renderFitChips();
     renderMaint();
