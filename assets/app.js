@@ -24,7 +24,9 @@
 
   var KEY = "me400.cart.v1";
   var state = {
-    mode: "package",     // package | standalone
+    // standalone | package — الباقة اختيار بيعمله العميل، مش وضع بيدخل بيه
+    mode: "standalone",
+    modeChosen: false,   // العميل اختار النوع بنفسه (من السلة أو صفحة الباقات)
     pkg: "500",
     items: [],           // [gameId]
     unknownOk: false,
@@ -44,8 +46,12 @@
     }
     return null;
   }
+  function knownSize(g) {
+    // الحجم المعروف بس: أي حاجة null أو 0 أو مش رقم تتحسب "بيتأكد"
+    return !!g && typeof g.size === "number" && g.size > 0;
+  }
   function sizeLabel(g) {
-    if (typeof g.size !== "number") return "الحجم قيد التأكيد";
+    if (!knownSize(g)) return "الحجم قيد التأكيد";
     return "≈ " + gb(g.size) + (g.est ? " · تقديري" : "");
   }
   function gb(n) {
@@ -72,7 +78,7 @@
   function wouldOver(id) {
     if (state.mode !== "package") return false;
     var g = game(id);
-    if (!g || typeof g.size !== "number") return false;   // unknown sizes are confirmed later
+    if (!g || !knownSize(g)) return false;   // unknown sizes are confirmed later
     var t = totals();
     return t.size + g.size > t.capacity;
   }
@@ -84,8 +90,8 @@
 
   function totals() {
     var items = state.items.map(game).filter(Boolean);
-    var size = items.reduce(function (s, g) { return s + (typeof g.size === "number" ? g.size : 0); }, 0);
-    var unknown = items.filter(function (g) { return typeof g.size !== "number"; }).length;
+    var size = items.reduce(function (s, g) { return s + (knownSize(g) ? g.size : 0); }, 0);
+    var unknown = items.filter(function (g) { return !knownSize(g); }).length;
     var pkg = STORE.packages[state.pkg];
     var out = {
       count: items.length,
@@ -127,7 +133,10 @@
       var s = JSON.parse(raw);
       if (s && typeof s === "object") {
         if (s.mode === "package" || s.mode === "standalone") state.mode = s.mode;
+        if (typeof s.modeChosen === "boolean") state.modeChosen = s.modeChosen;
         if (s.pkg && STORE.packages[s.pkg]) state.pkg = s.pkg;
+        // السلات القديمة كانت بتتحفظ على وضع الباقة من غير ما العميل يختاره
+        if (!state.modeChosen) state.mode = "standalone";
         if (Array.isArray(s.items)) state.items = s.items.filter(function (id) { return !!game(id); });
         if (typeof s.name === "string") state.name = s.name;
         if (typeof s.unknownOk === "boolean") state.unknownOk = s.unknownOk;
@@ -145,7 +154,7 @@
     });
   })();
   function viewsOf(g) { var v = VIEWS[g.id]; return typeof v === "number" ? v : 0; }
-  var view = { q: "", genre: ALL };
+  var view = { q: "", genre: ALL, page: 1 };
 
   function genres() {
     var counts = {};
@@ -172,10 +181,12 @@
             ? '<img class="thumb-img" src="' + g.img + '" alt="صورة لعبة ' + g.name + '" loading="lazy" decoding="async">'
             : '<span class="cover-art" aria-hidden="true"></span>' +
               '<span class="cover-mark" aria-hidden="true">' + mark(g.name) + '</span>') +
-          '<span class="tag tag-genre">' + g.genre + '</span>' +
-          '<span class="tag tag-plat">PS4</span>' +
-          (typeof g.size === "number" ? '<span class="tag tag-size' + (g.est ? ' tag-est' : '') + '">' + sizeLabel(g) + '</span>' : '') +
-          (g.pop ? '<span class="tag tag-pop">شائعة</span>' : '') +
+          '<div class="tag-top">' +
+            '<span class="tag tag-genre">' + g.genre + '</span>' +
+            (g.pop ? '<span class="tag tag-pop">شائعة</span>' : '') +
+            '<span class="tag tag-plat">PS4</span>' +
+          '</div>' +
+          (knownSize(g) ? '<span class="tag tag-size' + (g.est ? ' tag-est' : '') + '">' + sizeLabel(g) + '</span>' : '') +
           '<button class="add" type="button" data-add="' + g.id + '" aria-label="' +
             (inCart ? "شيل " : "ضيف ") + g.name + ' من السلة">' + (inCart ? "✓" : "+") + '</button>' +
         '</div>' +
@@ -191,7 +202,7 @@
       '</article>';
   }
 
-  var PAGE_SIZE = 150;
+  var PAGE_SIZE = 24;
   function curatedGames() {
     var out = [];
     (window.ME400_CURATED || []).forEach(function (grp) {
@@ -221,21 +232,61 @@
       return okQ && okG;
     }).sort(function (a, b) { return viewsOf(b) - viewsOf(a) || a.name.localeCompare(b.name, "en"); });
   }
-  function moreBtnHTML(list) {
-    var left = list.length - view.rendered;
-    if (left <= 0) return "";
-    return '<div class="more-wrap"><button class="more-btn" id="moreBtn" type="button">عرض المزيد (' + left + ')</button></div>';
+  /* ---------- ترقيم الصفحات ---------- */
+  function pageCount(list) {
+    return Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   }
-  function appendMore() {
-    var list = view.list || [];
-    var start = view.rendered || 0;
-    var end = Math.min(list.length, start + PAGE_SIZE);
-    if (end <= start) return;
-    var btn = document.getElementById("moreBtn");
-    if (btn && btn.parentElement) btn.parentElement.remove();
-    var html = list.slice(start, end).map(cardHTML).join("");
-    $("#grid").insertAdjacentHTML("beforeend", html + moreBtnHTML(list));
-    view.rendered = end;
+  // أرقام الصفحات المعروضة: الأولى والأخيرة والحالية (وحيّطها على الديسكتوب)
+  function pageNumbers(cur, pages, wide) {
+    var nums = [1, pages, cur, cur + 1];
+    if (wide) {
+      nums.push(cur - 2, cur - 1, cur + 2);
+    }
+    nums = nums.filter(function (n) { return n >= 1 && n <= pages; })
+      .filter(function (n, i, a) { return a.indexOf(n) === i; })
+      .sort(function (a, b) { return a - b; });
+    var out = [];
+    for (var i = 0; i < nums.length; i++) {
+      if (i && nums[i] - nums[i - 1] > 1) out.push("gap");
+      out.push(nums[i]);
+    }
+    return out;
+  }
+  function pagerHTML(list) {
+    var pages = pageCount(list);
+    var cur = Math.min(Math.max(1, view.page || 1), pages);
+    view.page = cur;
+    if (pages <= 1) return "";
+    var wide = (window.innerWidth || 390) >= 720;
+    var nums = pageNumbers(cur, pages, wide);
+    var html = '<p class="pager-meta">صفحة <b>' + cur + '</b> من <b>' + pages + '</b> · ' +
+      list.length + ' لعبة</p>';
+    html += '<div class="pager-row">' +
+      '<button class="pager-btn pager-step" type="button" data-page="' + (cur - 1) + '"' +
+        (cur <= 1 ? ' disabled' : '') + ' aria-label="الصفحة السابقة">›</button>';
+    nums.forEach(function (n) {
+      html += n === "gap"
+        ? '<span class="pager-gap" aria-hidden="true">…</span>'
+        : '<button class="pager-btn' + (n === cur ? ' is-on' : '') + '" type="button" data-page="' + n + '"' +
+          (n === cur ? ' aria-current="page"' : '') + '>' + n + '</button>';
+    });
+    html += '<button class="pager-btn pager-step" type="button" data-page="' + (cur + 1) + '"' +
+      (cur >= pages ? ' disabled' : '') + ' aria-label="الصفحة التالية">‹</button></div>';
+    return html;
+  }
+  function goPage(n, opts) {
+    var pages = pageCount(view.list || []);
+    n = Math.min(Math.max(1, parseInt(n, 10) || 1), pages);
+    if (n === view.page) return;
+    view.page = n;
+    if (!opts || !opts.noHash) setHash("catalog", { p: n });
+    renderCatalog();
+    var anchor = document.getElementById("grid");
+    if (anchor && (!opts || !opts.keepScroll)) {
+      var y = anchor.getBoundingClientRect().top + window.scrollY - 96;
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, Math.max(0, y));
+    }
   }
   function renderCatalog() {
     var grid = $("#grid");
@@ -253,14 +304,27 @@
         (window.ME400_CURATED || []).length + " مجموعات، بنفس ترتيبها. الحجم تقديري بعد التثبيت.";
       var plc = $("#priceLine");
       if (plc) plc.hidden = state.mode === "package";
+      var pg = document.getElementById("pager");
+      if (pg) { pg.hidden = true; pg.innerHTML = ""; }
       return list.length;
     }
-    grid.innerHTML = list.slice(0, view.rendered).map(cardHTML).join("") + moreBtnHTML(list);
+    var pages = pageCount(list);
+    if ((view.page || 1) > pages) view.page = pages;
+    if ((view.page || 1) < 1) view.page = 1;
+    var start = (view.page - 1) * PAGE_SIZE;
+    grid.innerHTML = list.slice(start, start + PAGE_SIZE).map(cardHTML).join("");
+    var pagerEl = document.getElementById("pager");
+    if (pagerEl) {
+      var ph = pagerHTML(list);
+      pagerEl.innerHTML = ph;
+      pagerEl.hidden = !ph;
+    }
+    syncPageHash();
     var empty = $("#empty");
     empty.hidden = list.length > 0;
     if (!list.length) renderMissing();
     var total = window.ME400_GAMES.length;
-    var sized = window.ME400_GAMES.filter(function (g) { return typeof g.size === "number"; }).length;
+    var sized = window.ME400_GAMES.filter(function (g) { return knownSize(g); }).length;
     var countTxt = (list.length === total
       ? total + " لعبة متاحة"
       : list.length + " من " + total + " لعبة") +
@@ -279,9 +343,22 @@
     return '<div class="feat-item">' + cardHTML(g) + '</div>';
   }
   var ROUTES = ["home", "packages", "fitter", "catalog", "maintenance", "warranty", "pickup"];
+  function parseHash() {
+    var raw = (location.hash || "").replace(/^#/, "");
+    var qi = raw.indexOf("?");
+    var name = qi === -1 ? raw : raw.slice(0, qi);
+    var params = {};
+    if (qi !== -1) {
+      raw.slice(qi + 1).split("&").forEach(function (kv) {
+        if (!kv) return;
+        var p = kv.split("=");
+        params[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || "");
+      });
+    }
+    return { route: ROUTES.indexOf(name) === -1 ? "home" : name, params: params };
+  }
   function routeFromHash() {
-    var h = (location.hash || "").replace("#", "");
-    return ROUTES.indexOf(h) === -1 ? "home" : h;
+    return parseHash().route;
   }
   function showRoute(name) {
     var blocks = document.querySelectorAll("[data-routes]");
@@ -297,15 +374,31 @@
       else links[j].removeAttribute("aria-current");
     }
   }
-  function setHash(name) {
-    if (("#" + name) === location.hash) return;
-    try { history.pushState(null, "", "#" + name); }
-    catch (e) { location.hash = "#" + name; }   // file:// can refuse pushState
+  function hashFor(name, params) {
+    return "#" + name + (params && params.p ? "?p=" + params.p : "");
   }
-  function goRoute(name) {
-    setHash(name);
+  function setHash(name, params) {
+    var h = hashFor(name, params);
+    if (h === location.hash) return;
+    try { history.pushState(null, "", h); }
+    catch (e) { location.hash = h; }   // file:// can refuse pushState
+  }
+  // يخلي رقم الصفحة في اللينك مطابق للمعروض، من غير ما يزوّد خطوة في تاريخ البراوزر
+  function syncPageHash() {
+    if (routeFromHash() !== "catalog") return;
+    var want = hashFor("catalog", (view.page || 1) > 1 ? { p: view.page } : null);
+    if (want === location.hash) return;
+    try { history.replaceState(null, "", want); }
+    catch (e) { /* file:// */ }
+  }
+  function goRoute(name, params) {
+    setHash(name, params);
     showRoute(name);
     window.scrollTo(0, 0);
+    if (name === "catalog") {
+      view.page = Math.max(1, parseInt((params && params.p) || "1", 10) || 1);
+      renderCatalog();
+    }
   }
   function initRoutes() {
     showRoute(routeFromHash());
@@ -317,7 +410,10 @@
     }
     syncTop();
     window.addEventListener("resize", syncTop);
-    window.addEventListener("hashchange", function () { goRoute(routeFromHash()); });
+    window.addEventListener("hashchange", function () {
+      var r = parseHash();
+      goRoute(r.route, r.params);
+    });
     document.addEventListener("click", function (e) {
       var link = e.target.closest ? e.target.closest('a[href^="#"]') : null;
       if (!link) return;
@@ -404,10 +500,16 @@
     $("#cartCount").textContent = t.count;
     $("#cartCount").setAttribute("aria-label", t.count + " لعبة في السلة");
 
-    // mode row
-    $("#cartMode").innerHTML = state.mode === "package"
-      ? '<span>النوع: <b>' + (STORE.packages[state.pkg].labelHtml || STORE.packages[state.pkg].label) + '</b></span><button type="button" data-switch-mode>غيّر</button>'
-      : '<span>النوع: <b>ألعاب منفصلة</b></span><button type="button" data-switch-mode>غيّر</button>';
+    // mode row: النوع بيتغيّر من جوه السلة نفسها، والسلة تفضل مفتوحة
+    var modeRow = $("#cartMode");
+    if (modeRow) {
+      modeRow.innerHTML = '<span class="cm-label">النوع</span>' +
+        '<div class="mode-switch" role="group" aria-label="طريقة الطلب">' +
+          '<button type="button" data-mode-pick="standalone" aria-pressed="' + (state.mode === "standalone") + '">ألعاب منفصلة</button>' +
+          '<button type="button" data-mode-pick="500" aria-pressed="' + (state.mode === "package" && state.pkg === "500") + '">باقة 500</button>' +
+          '<button type="button" data-mode-pick="1tb" aria-pressed="' + (state.mode === "package" && state.pkg === "1tb") + '">باقة 1 تيرا</button>' +
+        '</div>';
+    }
 
     // capacity bar (package mode only)
     var cap = $("#capacity");
@@ -447,6 +549,8 @@
     }).join("");
     var pick = $("#cartPick");
     if (pick) pick.hidden = !(state.mode === "package" && t.count === 0);
+    var more = $("#cartMore");
+    if (more) more.hidden = t.count === 0;
     $("#cartEmpty").hidden = t.count > 0 || state.mode === "package";
     var uw = $("#unknownOkWrap");
     if (uw) {
@@ -483,6 +587,8 @@
       var b = $(".add", card);
       if (b) { b.textContent = isIn ? "✓" : "+"; }
     });
+
+    renderSuggest();
   }
 
   function renderModes() {
@@ -495,7 +601,6 @@
       var b = $(".btn", p);
       if (b) b.textContent = on ? "الباقة المختارة ✓ · اختار ألعابها" : "اختار الباقة دي وابدأ تختار ألعابها";
     });
-    $("#pkgs").style.opacity = state.mode === "package" ? "1" : ".55";
   }
 
   /* ---------- the chosen package follows him into الألعاب ---------- */
@@ -528,6 +633,62 @@
     bar.classList.toggle("unknown", t.count > 0 && t.size === 0 && !t.over);
   }
 
+  /* ---------- اقتراح الباقة: سطر هادي في قايمة الألعاب (اقتراح بس) ---------- */
+  function pickedLabel(n) {
+    if (n === 1) return "لعبة واحدة";
+    if (n === 2) return "لعبتين";
+    if (n >= 3 && n <= 10) return n + " ألعاب";
+    return n + " لعبة";
+  }
+
+  function pkgSuggestion() {
+    if (state.mode !== "standalone") return null;   // هو على باقة خلاص، مفيش اقتراح
+    var t = totals();
+    if (t.count < 2) return null;
+    var cheaper = [];
+    ["500", "1tb"].forEach(function (k) {
+      if (t.total > STORE.packages[k].price) cheaper.push(k);
+    });
+    if (cheaper.length) {
+      var pick = cheaper[0];
+      // ألعابه مش داخلة في 500 جيجا؟ يبقى الأنسب 1 تيرا لو هي أوفر كمان،
+      // ولو مش أوفر منه بنسكت — مش هنقترح باقة مش هتاخد ألعابه
+      if (pick === "500" && t.size > hardCapacity(500)) {
+        if (cheaper.indexOf("1tb") !== -1) pick = "1tb";
+        else return null;
+      }
+      var p = STORE.packages[pick];
+      return {
+        better: "package",
+        pkg: pick,
+        line: "اختيارك " + pickedLabel(t.count) + " = " + egp(t.total) + " · " + p.label + " " + egp(p.price) +
+          " وفيها تعديل الجهاز، يعني أوفر ليك " + egp(t.total - p.price) + ".",
+        action: "حوّلها لـ" + p.label
+      };
+    }
+    return {
+      better: "picks",
+      pkg: null,
+      line: "اختيارك " + pickedLabel(t.count) + " = " + egp(t.total) + " · باقة 500 جيجا " +
+        egp(STORE.packages["500"].price) + " — اختيارك أوفر، كمّل عادي.",
+      action: null
+    };
+  }
+
+  function renderSuggest() {
+    var s = pkgSuggestion();
+    var html = "";
+    if (s) {
+      html = '<p class="suggest-line">' + s.line + '</p>' +
+        (s.action ? '<button class="suggest-act" type="button" data-suggest-pkg="' + s.pkg + '">' + s.action + '</button>' : '');
+    }
+    var el = $("#catSuggest");
+    if (!el) return;
+    el.innerHTML = html;
+    el.hidden = !html;
+    el.classList.toggle("is-picks", !!s && s.better === "picks");
+  }
+
   function renderAll() {
     renderFeat();
     renderModes();
@@ -548,7 +709,9 @@
       if (b) b.textContent = "✓";
       renderCart();
       renderPkgBar();
-      toast("اتضافت: " + game(id).name);
+      // السلة مش بتفتح لوحدها — بس العدّاد بينبض عشان يعرف إن اللعبة دخلت
+      pulseCart();
+      toast("اتضافت: " + game(id).name + " · السلة فيها " + gamesCount(state.items.length));
       return true;
     }
     toast("اللعبة دي في السلة بالفعل");
@@ -569,6 +732,7 @@
   function setMode(mode) {
     if (mode !== "package" && mode !== "standalone") return;
     state.mode = mode;
+    state.modeChosen = true;
     save();
     renderAll();
     renderCatalog();
@@ -578,6 +742,7 @@
     if (!STORE.packages[pkg]) return;
     state.pkg = pkg;
     state.mode = "package";
+    state.modeChosen = true;
     save();
     renderAll();
     renderCatalog();
@@ -597,7 +762,7 @@
   }
   function fitPool() {
     return window.ME400_GAMES.filter(function (g) {
-      if (typeof g.size !== "number") return false;              // no unverified sizes in the fitter
+      if (!knownSize(g)) return false;              // no unverified sizes in the fitter
       if (fit.popOnly && !g.pop) return false;
       if (fit.prefs.length && fit.prefs.indexOf(g.genre) === -1) return false;
       return true;
@@ -681,7 +846,7 @@
       '<span>' + priceLine + '</span></div>' +
       '<ul class="fit-list">' + items.map(function (g) {
         return '<li class="fit-item"><div><p class="ci-name" dir="auto">' + g.name + '</p>' +
-          '<span class="ci-sub">' + g.genre + ' · ' + gb(g.size) + '</span></div>' +
+          '<span class="ci-sub">' + g.genre + ' · ' + sizeLabel(g) + '</span></div>' +
           '<button class="fit-swap" type="button" data-swap="' + g.id + '">بدّلها</button></li>';
       }).join("") + '</ul>' +
       '<div class="fit-actions">' +
@@ -770,7 +935,7 @@
       lines.push("سعر اللعبة: " + egp(t.unit));
     }
     if (t.unknown > 0) {
-      lines.push("ألعاب محتاجة تأكيد حجم: " + t.items.filter(function (g) { return typeof g.size !== "number"; })
+      lines.push("ألعاب محتاجة تأكيد حجم: " + t.items.filter(function (g) { return !knownSize(g); })
         .map(function (g) { return g.name; }).join("، "));
     }
     lines.push("الإجمالي: " + egp(t.total));
@@ -790,6 +955,23 @@
     el.classList.add("on");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove("on"); }, 2200);
+  }
+
+  function pulseCart() {
+    var b = $("#cartBtn");
+    if (!b) return;
+    b.classList.remove("pulse");
+    void b.offsetWidth;
+    b.classList.add("pulse");
+    setTimeout(function () { b.classList.remove("pulse"); }, 900);
+  }
+
+  // من جوه السلة: اقفلها وارجع للقائمة، والسلة زي ما هي
+  function backToCatalog() {
+    openCart(false);
+    goRoute("catalog");
+    var c = document.getElementById("catalog");
+    if (c) c.scrollIntoView({ block: "start" });
   }
 
   function openCart(open) {
@@ -818,12 +1000,11 @@
     });
 
     document.addEventListener("click", function (e) {
-      if (e.target && e.target.id === "moreBtn") { appendMore(); return; }
-      var t = e.target.closest ? e.target.closest("[data-add],[data-rm],[data-mode],[data-pick-pkg],[data-switch-mode]") : null;
+      var t = e.target.closest ? e.target.closest("[data-add],[data-rm],[data-mode],[data-pick-pkg],[data-mode-pick],[data-suggest-pkg]") : null;
       if (!t) return;
       if (t.hasAttribute("data-add")) {
         var id = t.getAttribute("data-add");
-        if (state.items.indexOf(id) === -1) { add(id); if (state.mode !== "package") openCart(true); }
+        if (state.items.indexOf(id) === -1) { add(id); }
         else { remove(id); }
       } else if (t.hasAttribute("data-rm")) {
         remove(t.getAttribute("data-rm"));
@@ -838,9 +1019,14 @@
         var _p = STORE.packages[_k];
         toast("اختارت " + _p.label + " — اختار الألعاب اللي جوه الباقة", _p.labelHtml);
         goRoute("catalog");
-      } else if (t.hasAttribute("data-switch-mode")) {
-        openCart(false);
-        goRoute("packages");
+      } else if (t.hasAttribute("data-mode-pick")) {
+        var _mp = t.getAttribute("data-mode-pick");
+        if (_mp === "standalone") { setMode("standalone"); toast("النوع: ألعاب منفصلة"); }
+        else { setPkg(_mp); toast("النوع: " + STORE.packages[_mp].label, STORE.packages[_mp].labelHtml); }
+      } else if (t.hasAttribute("data-suggest-pkg")) {
+        var _sp = t.getAttribute("data-suggest-pkg");
+        setPkg(_sp);
+        toast("بقى " + STORE.packages[_sp].label + " — نفس ألعابك زي ما هي");
       }
     });
 
@@ -848,8 +1034,23 @@
       var chip = e.target.closest(".chip");
       if (!chip) return;
       view.genre = chip.getAttribute("data-genre");
+      view.page = 1;
       renderChips();
       renderCatalog();
+    });
+
+    var pagerBox = $("#pager");
+    if (pagerBox) pagerBox.addEventListener("click", function (e) {
+      var btn = e.target.closest(".pager-btn");
+      if (!btn || btn.disabled) return;
+      var n = btn.getAttribute("data-page");
+      if (n) goPage(n);
+    });
+
+    var pagerTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(pagerTimer);
+      pagerTimer = setTimeout(function () { renderCatalog(); }, 160);
     });
 
     var searchTimer = null;
@@ -858,6 +1059,7 @@
       var v = e.target.value;
       searchTimer = setTimeout(function () {
         view.q = v;
+        view.page = 1;
         renderCatalog();
       }, 90);
     });
@@ -873,7 +1075,9 @@
     var pbGo = $("#pbGo");
     if (pbGo) pbGo.addEventListener("click", function () { openCart(true); });
     var pickGo = $("#cartPickGo");
-    if (pickGo) pickGo.addEventListener("click", function () { openCart(false); goRoute("catalog"); });
+    if (pickGo) pickGo.addEventListener("click", function () { backToCatalog(); });
+    var moreGo = $("#cartMoreGo");
+    if (moreGo) moreGo.addEventListener("click", function () { backToCatalog(); });
 
     $("#checkout").addEventListener("click", function () {
       var t = totals();
@@ -955,8 +1159,11 @@
   /* ---------- deep link state (used for previews/screenshots) ---------- */
   function applyParams() {
     var p = new URLSearchParams(location.search);
-    if (p.get("mode") === "standalone" || p.get("mode") === "package") state.mode = p.get("mode");
-    if (p.get("pkg") && STORE.packages[p.get("pkg")]) state.pkg = p.get("pkg");
+    if (p.get("mode") === "standalone" || p.get("mode") === "package") {
+      state.mode = p.get("mode");
+      state.modeChosen = true;
+    }
+    if (p.get("pkg") && STORE.packages[p.get("pkg")]) { state.pkg = p.get("pkg"); state.modeChosen = true; }
     if (p.get("add")) {
       p.get("add").split(",").forEach(function (id) {
         id = id.trim();
@@ -1085,7 +1292,7 @@
     ok("1 TB hard floor is 25 GB free", hardCapacity(1000) === 975, hardCapacity(1000));
     state.mode = "package"; state.pkg = "1tb";
     state.items = window.ME400_GAMES.filter(function (g) {
-      return typeof g.size === "number" && !FIX.some(function (f) { return f[0] === g.id; });
+      return knownSize(g) && !FIX.some(function (f) { return f[0] === g.id; });
     }).map(function (g) { return g.id; });
     renderAll();
     var usedAll = totals().size;
@@ -1167,17 +1374,35 @@
     view.q = ""; renderCatalog();
     ok("first page renders without rendering the whole catalog", $$("#grid .card").length === Math.min(PAGE_SIZE, window.ME400_GAMES.length), $$("#grid .card").length);
     (function () {
-      var before = $$(".card").length;
-      var btn = $("#moreBtn");
-      if (btn) btn.click();
-      var after = $$(".card").length;
-      ok("show more appends the next page", after > before && after <= before + PAGE_SIZE, before + "->" + after);
-      ok("paging covers the whole catalog", view.list.length === window.ME400_GAMES.length, view.list.length);
-      ok("show more button reports the rest", (function () {
-        var left = view.list.length - view.rendered;
-        var b = $("#moreBtn");
-        if (left <= 0) return !b;
-        return !!b && /\d/.test(b.textContent);
+      var pages = Math.ceil(window.ME400_GAMES.length / PAGE_SIZE);
+      ok("pager shows the total page count", $("#pager .pager-meta").textContent.indexOf(String(pages)) !== -1,
+         $("#pager .pager-meta").textContent);
+      var before = $$("#grid .card").length;
+      var next = $("#pager .pager-btn[data-page='2']");
+      if (next) next.click();
+      var after = $$("#grid .card").length;
+      ok("pager goes to page 2 with a full page of cards", view.page === 2 && after === PAGE_SIZE, view.page + ":" + before + "->" + after);
+      ok("page 2 starts after the first page", (function () {
+        var first = $("#grid .card").getAttribute("data-id");
+        return first !== view.list[0].id;
+      })(), $("#grid .card").getAttribute("data-id"));
+      var lastBtn = $$("#pager .pager-btn").filter(function (b) { return b.getAttribute("data-page") === String(pages); })[0];
+      if (lastBtn) lastBtn.click();
+      ok("last page is short and counted", view.page === pages && $$("#grid .card").length ===
+         (window.ME400_GAMES.length - (pages - 1) * PAGE_SIZE), view.page + "/" + pages + ":" + $$("#grid .card").length);
+      ok("next is disabled on the last page", $("#pager .pager-btn[aria-label='الصفحة التالية']").disabled === true);
+      goPage(1, { noHash: true, keepScroll: true });
+      ok("back to page 1", view.page === 1 && $$("#grid .card").length === PAGE_SIZE, view.page);
+      ok("page 1 has no page param in the URL", location.hash === "#catalog", location.hash);
+      goPage(3, { keepScroll: true });
+      ok("page 3 is in the URL", location.hash === "#catalog?p=3" && view.page === 3, location.hash);
+      ok("page survives a reload from the URL", (function () {
+        var keep = view.page;
+        var r = parseHash();
+        view.page = Math.max(1, parseInt(r.params.p || "1", 10) || 1);
+        var okp = view.page === keep;
+        view.page = keep;
+        return okp;
       })());
       renderCatalog();
     })();
@@ -1243,6 +1468,103 @@
     ok("every card shows a cover or placeholder art", nImg + nArt === $$("#grid .card").length,
        nImg + " covers + " + nArt + " placeholders");
 
+    // 6d. حرية الاختيار: مفيش باقة بتتفرض عليه، والسلة مش بتفتح لوحدها
+    openCart(false);
+    state.items = []; state.mode = "standalone"; state.modeChosen = false; state.pkg = "500";
+    renderAll(); renderCatalog();
+    ok("entering the games list applies no package", $("#pkgBar").hidden === true);
+    ok("the per-game price line is shown on entry", $("#priceLine").hidden === false);
+    ok("cards show the 50/35 ladder, not package inclusion",
+       $$("#grid .card .lad-many").length === $$("#grid .card").length &&
+       $$("#grid .card .lad-inc").length === 0,
+       $$("#grid .card .lad-many").length + " / " + $$("#grid .card").length);
+    ok("the catalog heading doesn't claim he's picking a package",
+       $("#catSub").textContent.indexOf("بتختار ألعاب") === -1 &&
+       $("#catSub").textContent.indexOf("مشمولة في سعر الباقة") === -1, $("#catSub").textContent.slice(0, 50));
+    ok("the packages page keeps its cards fully visible", $("#pkgs").style.opacity === "" || $("#pkgs").style.opacity === "1",
+       $("#pkgs").style.opacity);
+    var d1 = $$("#grid .card")[0].getAttribute("data-id");
+    var d2 = $$("#grid .card")[1].getAttribute("data-id");
+    $('.card[data-id="' + d1 + '"] .add').click();
+    ok("adding the first game leaves the cart closed",
+       !$("#cart").classList.contains("open") && state.items.length === 1, state.items.join(","));
+    $('.card[data-id="' + d2 + '"] .add').click();
+    ok("adding a second game keeps the cart closed",
+       !$("#cart").classList.contains("open") && state.items.length === 2, state.items.join(","));
+    ok("the cart badge counts the games", $("#cartCount").textContent === "2", $("#cartCount").textContent);
+    ok("adding a game doesn't claim a package", state.mode === "standalone" && $("#pkgBar").hidden === true, state.mode);
+
+    // 6e. من جوه السلة: يغيّر النوع ويكمّل اختيار
+    openCart(true);
+    ok("the cart offers the three order types", $$("#cartMode [data-mode-pick]").length === 3,
+       $$("#cartMode [data-mode-pick]").length);
+    ok("separate games is marked as the current type",
+       $('[data-mode-pick="standalone"]').getAttribute("aria-pressed") === "true");
+    ok("the cart keeps a way back to keep choosing", $("#cartMore").hidden === false);
+    $('[data-mode-pick="500"]').click();
+    ok("choosing a package inside the cart switches the order and keeps it open",
+       state.mode === "package" && state.pkg === "500" && $("#cart").classList.contains("open") &&
+       $("#capacity").hidden === false, state.mode + "/" + state.pkg);
+    ok("the package he chose in the cart is what the cart totals", totals().total === 400, totals().total);
+    $('[data-mode-pick="1tb"]').click();
+    ok("switching to the 1 TB package in the cart works", state.mode === "package" && state.pkg === "1tb" && totals().total === 700,
+       totals().total);
+    $('[data-mode-pick="standalone"]').click();
+    ok("switching back to separate games works in the cart",
+       state.mode === "standalone" && $("#cart").classList.contains("open") && $("#capacity").hidden === true &&
+       totals().total === 70, totals().total);
+    var kept = state.items.join(",");
+    $("#cartMoreGo").click();
+    ok("keep-choosing closes the cart and keeps the games",
+       !$("#cart").classList.contains("open") && state.items.join(",") === kept && location.hash === "#catalog",
+       location.hash + " / " + state.items.join(","));
+
+    // 6f. سلة قديمة محفوظة بوضع الباقة من غير ما يختاره
+    localStorage.setItem("me400.cart.v1", JSON.stringify({ mode: "package", pkg: "500", items: ["hades"], name: "" }));
+    state.mode = "standalone"; state.modeChosen = false; state.items = [];
+    load();
+    ok("an old saved cart doesn't force the package on him", state.mode === "standalone", state.mode);
+    ok("an old saved cart keeps its games", state.items.indexOf("hades") !== -1, state.items.join(","));
+    localStorage.setItem("me400.cart.v1", JSON.stringify({ mode: "package", modeChosen: true, pkg: "1tb", items: [] }));
+    state.mode = "standalone"; state.modeChosen = false; state.pkg = "500";
+    load();
+    ok("a package he chose himself is remembered", state.mode === "package" && state.pkg === "1tb", state.mode + "/" + state.pkg);
+    state.items = []; state.mode = "package"; state.pkg = "500"; renderAll(); renderCatalog();
+
+    // 6g. اقتراح الباقة: مقارنة اختياره بالباقة، من غير ما يغيّر السلة لوحده
+    var cheap = window.ME400_GAMES.filter(function (g) { return knownSize(g) && g.size < 25; }).slice(0, 12);
+    state.mode = "standalone"; state.modeChosen = true; state.pkg = "500";
+    state.items = cheap.map(function (g) { return g.id; });
+    renderAll();
+    var sg = pkgSuggestion();
+    ok("a quiet suggestion appears in the games list once games are picked",
+       !!sg && $("#catSuggest").hidden === false);
+    ok("the suggestion compares his picks with the package",
+       sg.better === "package" && sg.pkg === "500" && sg.line.indexOf("420ج") !== -1 && sg.line.indexOf("400ج") !== -1, sg.line);
+    ok("the suggestion states the saving", sg.line.indexOf("أوفر ليك") !== -1 && sg.line.indexOf("20ج") !== -1, sg.line);
+    ok("the suggestion doesn't change the cart on its own",
+       state.mode === "standalone" && totals().total === 420 && state.items.length === 12,
+       state.mode + "/" + totals().total);
+    $('[data-suggest-pkg="500"]').click();
+    ok("the suggestion button switches him to the package and keeps his games",
+       state.mode === "package" && state.pkg === "500" && state.items.length === 12 && totals().total === 400,
+       state.mode + "/" + totals().total);
+    ok("no suggestion once he's on a package", pkgSuggestion() === null && $("#catSuggest").hidden === true);
+    state.mode = "standalone"; state.items = ["hades", "stardew"]; renderAll();
+    sg = pkgSuggestion();
+    ok("his own picks cheaper -> says so with no switch button",
+       sg.better === "picks" && !$("#catSuggest [data-suggest-pkg]") &&
+       sg.line.indexOf("70ج") !== -1 && sg.line.indexOf("أوفر") !== -1, sg.line);
+    state.items = ["hades"]; renderAll();
+    ok("a single game gets no suggestion", pkgSuggestion() === null && $("#catSuggest").hidden === true);
+    // ألعابه أكبر من 500 جيجا وسعرها أقل من 1 تيرا: مفيش اقتراح باقة مش هتاخد ألعابه
+    var big = window.ME400_GAMES.filter(function (g) { return knownSize(g) && g.size > 45; }).slice(0, 12);
+    state.items = big.map(function (g) { return g.id; }); state.mode = "standalone"; renderAll();
+    ok("no package suggestion when his games wouldn't fit and the bigger one costs more",
+       pkgSuggestion() === null && $("#catSuggest").hidden === true,
+       totals().size + " / " + totals().total);
+    state.items = []; state.mode = "package"; state.pkg = "500"; renderAll(); renderCatalog();
+
     // 6c. expanded catalog: All Games tab + popular + fitter
     view.genre = ALL; view.q = ""; renderCatalog();
     ok("All Games tab exists and is clearly labelled", !!$('[data-genre="' + ALL + '"]') &&
@@ -1262,10 +1584,10 @@
     view.genre = ALL; renderChips(); renderCatalog();
     ok("unknown sizes are never shown as a number on a card", $$(".card").filter(function (c) {
       var g = game(c.getAttribute("data-id"));
-      return typeof g.size !== "number" && /\d+(\.\d+)?\s*جيجا/.test(c.textContent);
+      return !knownSize(g) && /\d+(\.\d+)?\s*جيجا/.test(c.textContent);
     }).length === 0);
     ok("cards show a size only where it is known", $$(".card .tag-size").length === $$(".card").filter(function (c) {
-      var g = game(c.getAttribute("data-id")); return g && typeof g.size === "number";
+      var g = game(c.getAttribute("data-id")); return g && knownSize(g);
     }).length, $$(".card .tag-size").length);
 
     // fitter
@@ -1313,7 +1635,7 @@
     state.items = []; state.mode = "package"; state.pkg = "500"; state.unknownOk = false; renderAll();
 
     // unknown-size games must never be silently zero
-    var unsized = window.ME400_GAMES.filter(function (g) { return typeof g.size !== "number"; })[0];
+    var unsized = window.ME400_GAMES.filter(function (g) { return !knownSize(g); })[0];
     ok("there is at least one unsized game to test", !!unsized);
     state.mode = "package"; state.pkg = "500"; state.items = [unsized.id]; state.unknownOk = false; renderAll();
     ok("unsized game does not count in package size", totals().size === 0 && totals().unknown === 1, totals().size + "/" + totals().unknown);
@@ -1332,7 +1654,7 @@
     // approximate sizes are labelled as approximate
     view.genre = ALL; renderCatalog();
     ok("sizes are shown as approximate", $$(".card .tag-size").length === $$(".card").filter(function (c) {
-      var g = game(c.getAttribute("data-id")); return g && typeof g.size === "number";
+      var g = game(c.getAttribute("data-id")); return g && knownSize(g);
     }).length);
     ok("every real entry carries a cover path", window.ME400_GAMES.slice(0, REALN).every(function (g) { return !!g.img; }),
       window.ME400_GAMES.slice(0, REALN).filter(function (g) { return !g.img; }).length);
@@ -1490,11 +1812,13 @@
     STORE: STORE, state: state, totals: totals, add: add, remove: remove,
     setMode: setMode, setPkg: setPkg, waMessage: waMessage, waLink: waLink,
     renderAll: renderAll, renderCatalog: renderCatalog, unitPrice: unitPrice,
+    load: load, save: save, backToCatalog: backToCatalog,
     fit: fit, computeFit: computeFit, fitSwap: fitSwap, applyFit: applyFit, fitPool: fitPool,
     renderFit: renderFit, renderFitChips: renderFitChips, view: view, isPkgCap: isPkgCap, fitCapGb: fitCapGb,
     maint: maint, SYMPTOMS: SYMPTOMS, symptom: symptom, cleanCode: cleanCode,
     maintMessage: maintMessage, maintLink: maintLink, renderMaint: renderMaint,
-    missingMessage: missingMessage, missingLink: missingLink, renderMissing: renderMissing
+    missingMessage: missingMessage, missingLink: missingLink, renderMissing: renderMissing,
+    pkgSuggestion: pkgSuggestion, renderSuggest: renderSuggest
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

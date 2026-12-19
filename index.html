@@ -3,10 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ME400 PS STORE — ألعاب PS4 وتجهيز الجهاز</title>
+<title>ME400 PS STORE — ألعاب PS4 وتجهيز الجهاز في الجيزة</title>
 <meta name="description" content="ME400 PS STORE — تجهيز أجهزة PS4 وتحميل الألعاب. باقة 500 جيجا بـ400ج، وباقة 1 تيرا بـ700ج، أو ألعاب منفصلة بـ50ج. ضمان 15 يوم، دفع عند الاستلام.">
 <meta name="theme-color" content="#05060f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23140b24'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='24' font-weight='bold' fill='%23c084fc' text-anchor='middle'%3EME%3C/text%3E%3C/svg%3E">
+<meta name="description" content="ME400 PS STORE — تجهيز أجهزة PS4 وتحميل الألعاب. باقة 500 جيجا بـ400ج، وباقة 1 تيرا بـ700ج، أو ألعاب منفصلة بـ50ج. ضمان 15 يوم، دفع عند الاستلام.">
+<link rel="canonical" href="https://a4bdo.github.io/game/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ME400 PS STORE">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:url" content="https://a4bdo.github.io/game/">
+<meta property="og:title" content="ME400 PS STORE — ألعاب PS4 وتجهيز الجهاز">
+<meta property="og:description" content="تجهيز أجهزة PS4 وتحميل الألعاب. باقة 500 جيجا بـ400ج، وباقة 1 تيرا بـ700ج، أو ألعاب منفصلة بـ50ج. ضمان 15 يوم، دفع عند الاستلام.">
+<meta property="og:image" content="https://a4bdo.github.io/game/assets/og.jpg">
+<meta property="og:image:secure_url" content="https://a4bdo.github.io/game/assets/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ME400 PS STORE — ألعاب PS4 وتجهيز الجهاز">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ME400 PS STORE — ألعاب PS4 وتجهيز الجهاز">
+<meta name="twitter:description" content="تجهيز أجهزة PS4 وتحميل الألعاب. باقة 500 جيجا بـ400ج، وباقة 1 تيرا بـ700ج، أو ألعاب منفصلة بـ50ج. ضمان 15 يوم، دفع عند الاستلام.">
+<meta name="twitter:image" content="https://a4bdo.github.io/game/assets/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="manifest" href="assets/site.webmanifest">
 <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
@@ -26,8 +48,6 @@
   </div>
 </noscript>
 
-<div class="reviewbar" id="reviewbar">نسخة مراجعة خاصة · صور الألعاب من صفحات المتجر الرسمية · مش منشورة</div>
-
 <a class="skip" href="#catalog">روح للألعاب</a>
 
 <header class="topbar">
@@ -40,6 +60,7 @@
       </span>
     </a>
     <nav class="topnav">
+      <a href="#home">الرئيسية</a>
       <a href="#packages">الباقات</a>
       <a href="#fitter">ظبّطلي الهارد</a>
       <a href="#catalog">الألعاب</a>
@@ -53,6 +74,7 @@
     </button>
   </div>
   <nav class="mnav" aria-label="أقسام الموقع">
+    <a href="#home">الرئيسية</a>
     <a href="#packages">الباقات</a>
     <a href="#fitter">ظبّطلي الهارد</a>
     <a href="#catalog">الألعاب</a>
@@ -237,6 +259,7 @@
           <h2 class="h2">الألعاب</h2>
           <p class="sub" id="catSub">كل الألعاب المتاحة بأحجامها. الحجم بعد التثبيت وبينزل حسب النسخة والتحديثات.</p>
           <p class="price-line" id="priceLine"><b>50ج</b> للعبة واحدة · <b>35ج</b> للعبة من لعبتين أو أكتر</p>
+          <div class="suggest suggest-cat" id="catSuggest" hidden></div>
         </div>
       </div>
 
@@ -256,6 +279,7 @@
       </div>
 
       <div class="grid" id="grid"></div>
+      <nav class="pager" id="pager" aria-label="التنقل بين صفحات الألعاب" hidden></nav>
       <div class="empty" id="empty" hidden>
         <p class="empty-line" id="missLine">مفيش لعبة مطابقة.</p>
         <p class="empty-hint" id="missHint">جرّب كلمة تانية، أو شيل فلتر النوع.</p>
@@ -275,7 +299,6 @@
       <div class="maint-head">
         <h2 class="h2">صيانة سوفت وير PS4</h2>
         <p class="sub">الجهاز واقف على Safe Mode، أو رسالة خطأ في النظام، أو بيعيد التشغيل ومش بيكمل؟ اختار المشكلة وابعتلنا على واتساب.</p>
-        <p class="maint-sep">خدمة منفصلة عن الألعاب والباقات. مفيش حاجة هنا بتتحط في السلة، والتشخيص والسعر لكل جهاز لوحده.</p>
       </div>
 
       <div class="maint-body">
@@ -293,6 +316,8 @@
           <button class="btn btn-wa btn-block" id="maintGo" type="button" disabled>ابعت المشكلة على واتساب</button>
           <p class="fine" id="maintFine">اختار المشكلة من فوق الأول.</p>
         </form>
+
+        <p class="maint-sep">خدمة منفصلة عن الألعاب والباقات. مفيش حاجة هنا بتتحط في السلة، والتشخيص والسعر لكل جهاز لوحده.</p>
 
         <aside class="maint-facts" id="beforeYouLeave">
           <h3 class="maint-facts-title">قبل ما تسيب جهازك</h3>
@@ -362,7 +387,6 @@
     </div>
     <a class="wa-inline" id="waFooter" href="#" target="_blank" rel="noopener">واتساب: 01002342554</a>
   </div>
-  <div class="wrap reviewfoot">نسخة مراجعة خاصة لصاحب المحل — صور الألعاب مأخوذة من صفحات المتجر الرسمية، وأي نشر عام محتاج مراجعة حقوق الصور الأول.</div>
 </footer>
 
 <!-- ===== Cart ===== -->
@@ -375,6 +399,10 @@
 
   <div class="cart-body">
     <div class="cart-mode" id="cartMode"></div>
+
+    <div class="cart-more" id="cartMore" hidden>
+      <button class="btn btn-ghost btn-block" id="cartMoreGo" type="button">+ كمّل اختيار ألعاب</button>
+    </div>
 
     <div class="capacity" id="capacity" hidden>
       <div class="cap-top">
@@ -394,6 +422,7 @@
     </div>
 
     <ul class="cart-list" id="cartList"></ul>
+
     <p class="cart-empty" id="cartEmpty">السلة فاضية. اختار ألعاب من القائمة وهتظهر هنا.</p>
 
     <label class="field">
@@ -440,6 +469,12 @@
 </aside>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<a class="wa-fab" id="waFab" href="https://wa.me/201002342554" target="_blank" rel="noopener"
+   aria-label="كلمنا على واتساب" title="كلمنا على واتساب">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.74.46 3.44 1.32 4.94L2 22l5.36-1.4a9.9 9.9 0 0 0 4.68 1.2h.01c5.44 0 9.84-4.4 9.84-9.84C21.89 6.4 17.48 2 12.04 2Zm0 17.96h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.1.81.83-3.02-.2-.31a8.16 8.16 0 0 1-1.25-4.35c0-4.52 3.68-8.2 8.21-8.2a8.16 8.16 0 0 1 8.19 8.21c0 4.52-3.68 8.18-8.19 8.18Zm4.5-6.13c-.25-.13-1.46-.72-1.68-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.24-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.09-.16.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.83-.2-.48-.4-.42-.56-.42h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.13.16 1.73 2.64 4.19 3.7.58.25 1.04.4 1.4.52.58.18 1.11.16 1.53.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.23-.16-.48-.29Z"/></svg>
+</a>
+
 
 <script src="assets/games.js"></script>
 <script src="assets/curated.js"></script>
