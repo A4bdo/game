@@ -343,7 +343,7 @@
   function featCard(g) {
     return '<div class="feat-item">' + cardHTML(g) + '</div>';
   }
-  var ROUTES = ["home", "packages", "fitter", "catalog", "maintenance", "warranty", "pickup", "game"];
+  var ROUTES = ["home", "packages", "fitter", "catalog", "maintenance", "warranty", "reviews", "pickup", "game"];
   function parseHash() {
     var raw = (location.hash || "").replace(/^#/, "");
     var qi = raw.indexOf("?");
@@ -1764,15 +1764,22 @@
     ok("the trust panel states price is agreed before work", $("#beforeYouLeave").textContent.indexOf("قبل ما نبدأ") !== -1);
     ok("the trust panel does not promise data preservation",
        $("#beforeYouLeave").textContent.indexOf("مش بنضمن") !== -1);
-    ok("no invented testimonials or star ratings", $$(".review-stars, .testimonial, .stars, blockquote").length === 0 &&
+    // التقييمات بقت صور محادثات حقيقية من العملاء: مفيش نجوم ولا اقتباسات مكتوبة بإيدينا
+    ok("reviews are the customers' own screenshots, not invented quotes",
+       $$(".review-stars, .testimonial, .stars, blockquote").length === 0 &&
        (function () {
-         var c = document.body.cloneNode(true);
-         Array.prototype.forEach.call(c.querySelectorAll("script,style"), function (n) { n.remove(); });
-         // مكان التقييمات مسموح، بس من غير نجوم ولا اقتباسات ولا أسماء
-         var slots = Array.prototype.slice.call(c.querySelectorAll("#reviewsGrid .review-slot"));
-         var slotsEmpty = slots.every(function (s) { return s.textContent.trim() === "مكان صورة"; });
-         return c.textContent.indexOf("★★★★★") === -1 &&
-           !/آراء العملاء|قال عنا|رأي العميل/.test(c.textContent) && slotsEmpty;
+         var cards = $$("#revGrid .rev-card img");
+         if (cards.length !== 15) return false;
+         var allReal = Array.prototype.every.call(cards, function (im) {
+           var src = im.getAttribute("src") || "";
+           return src.indexOf("assets/reviews/") === 0 &&
+             (im.getAttribute("alt") || "") !== "" &&
+             im.getAttribute("width") === "1152" && im.getAttribute("height") === "864" &&
+             im.getAttribute("loading") === "lazy";
+         });
+         var strip = $$(".rev-strip .rev-thumb img");
+         return allReal && strip.length === 3 &&
+           document.body.textContent.indexOf("★★★★★") === -1;
        })());
 
     // 8. persistence round-trip
