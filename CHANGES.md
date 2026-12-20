@@ -24,7 +24,7 @@ Nothing else in the repo changed: the fifteen review images, their names and ord
 
 ## Owner's confirmed facts (new «قبل ما تكلّمنا» block)
 On الرئيسية (under the offer strip) and on الباقات (above the package cards):
-firmware 14.04 and below, online play stops after the modification, no fixed turnaround (time depends on the package and the number of games, appointment agreed in the shop at drop-off), warranty covers what the modification caused, and what is not covered.
+firmware from soft 9.00 up to soft 14.04 (anything newer is still under review, no mod released for it yet), online play stops after the modification, no fixed turnaround (time depends on the package and the number of games, appointment agreed in the shop at drop-off), warranty covers what the modification caused, and what is not covered.
 Same facts in the FAQ (three new entries) and in the FAQPage JSON-LD.
 Facebook page link in the footer and in the reviews intro. No Instagram, TikTok or map link.
 الصيانة now says controller work is grip/cover and button membrane only — no soldering, no analog sticks — and console software only, no console parts.
