@@ -11,9 +11,9 @@
     name: "ME400 PS STORE",
     whatsapp: "201002342554",           // 01002342554
     whatsappLocal: "01002342554",
-    address: "127 مساكن ساقية مكي، جيزة، أمام مكتب صحة جيزة رابع، متفرع من شارع البحر الاعظم، جيزة، مصر",
+    address: "127 مساكن مكي، ساقية مكي، الجيزة، أمام مكتب صحة الجيزة رابع، متفرع من شارع البحر الأعظم، الجيزة",
     packages: {
-      "500": { label: "باقة 500 جيجا", labelHtml: "باقة 500 جيجا", gb: 500, price: 400, was: 500, space: "500 جيجا" },
+      "500": { label: "الباقة الشاملة", labelHtml: "الباقة الشاملة", gb: 500, price: 400, was: null, space: "500 جيجا" },
       "1tb": { label: "باقة 1 تيرا", labelHtml: 'باقة <span class="lat">1</span> تيرا', gb: 1000, price: 700, was: null, space: "1 تيرا" }
     },
     singlePrice: 50,
@@ -218,17 +218,112 @@
     return (window.ME400_CURATED || []).map(function (grp) {
       var gs = grp.games.map(function (x) { return game(x.id); }).filter(Boolean);
       if (!gs.length) return "";
-      return '<h3 class="cur-head"><span>' + grp.title + '</span><i>' + gs.length + ' لعبة</i></h3>' +
+      return '<h3 class="cur-head"><span>' + grp.title + '</span><i>' + arGames(gs.length) + '</i></h3>' +
         gs.map(cardHTML).join("");
     }).join("");
   }
+  /* ---------- بحث عربي/إنجليزي: تطبيع الحروف + أسماء الناس بتكتبها ---------- */
+  var AR_MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+  function normTxt(s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(AR_MARKS, "")
+      .replace(/[\u0623\u0625\u0622\u0671\u0672\u0673]/g, "\u0627")   // أ إ آ ٱ -> ا
+      .replace(/\u06CC/g, "\u064A")                                        // ی -> ي
+      .replace(/\u06A9/g, "\u0643")                                        // ک -> ك
+      .replace(/\u0649/g, "\u064A")                                        // ى -> ي
+      .replace(/\u0624/g, "\u0648")                                        // ؤ -> و
+      .replace(/\u0626/g, "\u064A")                                        // ئ -> ي
+      .replace(/\u0629/g, "\u0647")                                        // ة -> ه
+      .replace(/\u0621/g, "")                                               // ء
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 1776); })
+      .replace(/[^\w\u0600-\u06FF]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  // الأسماء اللي الناس بتكتبها بدل اسم اللعبة
+  var SEARCH_WORDS = {
+    "فيفا": { t: ["fifa"] },
+    "بيس": { t: ["pes", "pro evolution"] },
+    "كورة": { t: ["football", "soccer", "efootball", "fifa", "pes", "pro evolution", "fc"], g: ["كورة"] },
+    "باتمان": { t: ["batman"] },
+    "جاتا": { t: ["gta", "grand theft auto"] },
+    "gta": { t: ["gta", "grand theft auto"] },
+    "كولف": { t: ["call of duty", "cod"] },
+    "cod": { t: ["call of duty", "cod"] },
+    "اساسن": { t: ["assassin"] },
+    "اساسين": { t: ["assassin"] },
+    "ريزدنت": { t: ["resident evil"] },
+    "موردور": { t: ["mordor"] },
+    "سبايدر": { t: ["spider"] },
+    "نيد": { t: ["need for speed"] }
+  };
+  var SEARCH_PHRASES = {
+    "كول اوف ديوتي": { t: ["call of duty", "cod"] },
+    "كولف ديوتي": { t: ["call of duty", "cod"] },
+    "نيد فور سبيد": { t: ["need for speed"] },
+    "اساسنز كريد": { t: ["assassin"] },
+    "اساسينز كريد": { t: ["assassin"] },
+    "ريزدنت ايفل": { t: ["resident evil"] },
+    "سبايدر مان": { t: ["spider"] }
+  };
+  var SEARCH_W = {}, SEARCH_P = {}, GENRE_NORM = null;
+  (function () {
+    Object.keys(SEARCH_WORDS).forEach(function (k) { SEARCH_W[normTxt(k)] = SEARCH_WORDS[k]; });
+    Object.keys(SEARCH_PHRASES).forEach(function (k) { SEARCH_P[normTxt(k)] = SEARCH_PHRASES[k]; });
+  })();
+  function genresNorm() {
+    if (!GENRE_NORM) {
+      GENRE_NORM = {};
+      window.ME400_GAMES.forEach(function (g) { GENRE_NORM[normTxt(g.genre)] = g.genre; });
+    }
+    return GENRE_NORM;
+  }
+  function termHit(name, term) {
+    if (!term) return false;
+    if (/^[\x20-\x7F]+$/.test(term)) {
+      var safe = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp("(^|[^a-z0-9])" + safe + "s?([^a-z0-9]|$)").test(name);
+    }
+    return name.indexOf(term) !== -1;
+  }
+  function searchGroups(q) {
+    var n = normTxt(q);
+    if (!n) return null;
+    if (SEARCH_P[n]) return [SEARCH_P[n]];
+    var gn = genresNorm(), out = [];
+    n.split(" ").forEach(function (tok) {
+      if (!tok) return;
+      if (SEARCH_W[tok]) out.push(SEARCH_W[tok]);
+      else if (gn[tok]) out.push({ t: [tok], g: [gn[tok]] });
+      else out.push({ t: [tok] });
+    });
+    return out.length ? out : null;
+  }
+  function gameHit(g, groups) {
+    if (!groups) return true;
+    var name = normTxt(g.name), gen = normTxt(g.genre);
+    for (var i = 0; i < groups.length; i++) {
+      var grp = groups[i], ok = false, j;
+      for (j = 0; j < grp.t.length; j++) {
+        if (termHit(name, normTxt(grp.t[j]))) { ok = true; break; }
+      }
+      if (!ok && grp.g) {
+        for (j = 0; j < grp.g.length; j++) {
+          if (gen === normTxt(grp.g[j])) { ok = true; break; }
+        }
+      }
+      if (!ok) return false;
+    }
+    return true;
+  }
   function catalogList() {
-    var q = view.q.trim().toLowerCase();
+    var groups = searchGroups(view.q);
     if (view.genre === CUR) {
-      return curatedGames().filter(function (g) { return !q || g.name.toLowerCase().indexOf(q) !== -1; });
+      return curatedGames().filter(function (g) { return gameHit(g, groups); });
     }
     return window.ME400_GAMES.filter(function (g) {
-      var okQ = !q || g.name.toLowerCase().indexOf(q) !== -1;
+      var okQ = gameHit(g, groups);
       var okG = view.genre === ALL || (view.genre === POPULAR ? !!g.pop : g.genre === view.genre);
       return okQ && okG;
     }).sort(function (a, b) { return viewsOf(b) - viewsOf(a) || a.name.localeCompare(b.name, "en"); });
@@ -363,6 +458,7 @@
   }
   function showRoute(name) {
     document.body.classList.toggle("route-game", name === "game");
+    document.body.setAttribute("data-route", name);
     var blocks = document.querySelectorAll("[data-routes]");
     for (var i = 0; i < blocks.length; i++) {
       var list = (blocks[i].getAttribute("data-routes") || "").split(" ");
@@ -519,7 +615,7 @@
   function renderCart() {
     var t = totals();
     $("#cartCount").textContent = t.count;
-    $("#cartCount").setAttribute("aria-label", t.count + " لعبة في السلة");
+    $("#cartCount").setAttribute("aria-label", arGames(t.count) + " في السلة");
 
     // mode row: النوع بيتغيّر من جوه السلة نفسها، والسلة تفضل مفتوحة
     var modeRow = $("#cartMode");
@@ -527,7 +623,7 @@
       modeRow.innerHTML = '<span class="cm-label">النوع</span>' +
         '<div class="mode-switch" role="group" aria-label="طريقة الطلب">' +
           '<button type="button" data-mode-pick="standalone" aria-pressed="' + (state.mode === "standalone") + '">ألعاب منفصلة</button>' +
-          '<button type="button" data-mode-pick="500" aria-pressed="' + (state.mode === "package" && state.pkg === "500") + '">باقة 500</button>' +
+          '<button type="button" data-mode-pick="500" aria-pressed="' + (state.mode === "package" && state.pkg === "500") + '">الباقة الشاملة</button>' +
           '<button type="button" data-mode-pick="1tb" aria-pressed="' + (state.mode === "package" && state.pkg === "1tb") + '">باقة 1 تيرا</button>' +
         '</div>';
     }
@@ -538,7 +634,7 @@
       cap.hidden = false;
       var pct = Math.min(100, t.capacity ? (t.size / t.capacity) * 100 : 0);
       $("#capName").textContent = STORE.packages[state.pkg].label;
-      $("#capCount").textContent = t.count + " لعبة";
+      $("#capCount").textContent = arGames(t.count);
       $("#capFill").style.width = pct + "%";
       $("#capState").textContent = !t.count
         ? "لسه من غير ألعاب"
@@ -625,8 +721,14 @@
   }
 
   /* ---------- the chosen package follows him into الألعاب ---------- */
+  function arGames(n) {
+    if (n === 1) return "لعبة واحدة";
+    if (n === 2) return "لعبتين";
+    if (n >= 3 && n <= 10) return n + " ألعاب";
+    return n + " لعبة";
+  }
   function gamesCount(n) {
-    return n === 0 ? "0 لعبة" : (n <= 2 ? n + " لعبة" : n + " ألعاب");
+    return arGames(n);
   }
   function renderPkgBar() {
     var bar = $("#pkgBar");
@@ -690,7 +792,7 @@
     return {
       better: "picks",
       pkg: null,
-      line: "اختيارك " + pickedLabel(t.count) + " = " + egp(t.total) + " · باقة 500 جيجا " +
+      line: "اختيارك " + pickedLabel(t.count) + " = " + egp(t.total) + " · " + STORE.packages["500"].label + " " +
         egp(STORE.packages["500"].price) + " — اختيارك أوفر، كمّل عادي.",
       action: null
     };
@@ -1268,8 +1370,8 @@
     state.mode = "package"; state.pkg = "500";
     state.items = ["gow-ragnarok", "gt7", "re-village"];      // 260.1
     renderAll();
-    ok("package cart shows the package label", $("#capName").textContent === "باقة 500 جيجا", $("#capName").textContent);
-    ok("package cart shows the game count", $("#capCount").textContent === "3 لعبة", $("#capCount").textContent);
+    ok("package cart shows the package label", $("#capName").textContent === "الباقة الشاملة", $("#capName").textContent);
+    ok("package cart shows the game count", $("#capCount").textContent === "3 ألعاب", $("#capCount").textContent);
     ok("cart capacity copy has no usable figure or reserve note",
        !/470|469|احتياطي|فاضل [0-9]/.test($("#capacity").textContent), $("#capacity").textContent);
     state.items = ["gow-ragnarok", "gt7", "re-village", "batman-ak", "witcher-3", "horizon-zd"]; // 439.0 of 470 usable
@@ -1390,6 +1492,18 @@
     ok("search only matches names", $$("#grid .card .card-title").every(function (el) {
       return el.textContent.toLowerCase().indexOf("war") !== -1;
     }));
+    // 6b. البحث بالعربي: أسماء الناس بتكتبها + تطبيع الحروف
+    function countFor(q) { view.q = q; view.genre = ALL; return renderCatalog(); }
+    ok("Arabic «فيفا» finds the 12 FIFA titles", countFor("فيفا") === 12, countFor("فيفا"));
+    ok("Arabic «بيس» finds the PES titles", countFor("بيس") === 17, countFor("بيس"));
+    ok("Arabic «كورة» finds the football titles", countFor("كورة") > 40, countFor("كورة"));
+    ok("Latin «gta» finds the GTA titles", countFor("gta") === 12, countFor("gta"));
+    ok("Arabic «باتمان» finds Batman", countFor("باتمان") > 0, countFor("باتمان"));
+    ok("«كول أوف ديوتي» finds Call of Duty", countFor("كول أوف ديوتي") > 0, countFor("كول أوف ديوتي"));
+    ok("Arabic digits work in a search", countFor("فيفا ٢٣") > 0, countFor("فيفا ٢٣"));
+    ok("a genuine miss still shows the empty state", (function () {
+      countFor("zzzz"); var empty = $("#empty").hidden === false; view.q = ""; return empty;
+    })());
     view.q = ""; view.genre = "RPG"; renderCatalog();
     ok("genre filter shows only RPG", $$("#grid .card").every(function (c) {
       return $(".tag-genre", c).textContent === "RPG";
@@ -1459,13 +1573,13 @@
        location.hash === "#catalog" && $("#catalog").classList.contains("route-on") &&
        !$("#packages").classList.contains("route-on"), location.hash);
     ok("the bar names the chosen package and its price",
-       $("#pkgBar").hidden === false && $("#pbName").textContent === "باقة 500 جيجا" &&
+       $("#pkgBar").hidden === false && $("#pbName").textContent === "الباقة الشاملة" &&
        $("#pbPrice").textContent === "400ج", $("#pbName").textContent + " / " + $("#pbPrice").textContent);
     ok("the bar says the games are included in the package",
        $("#pbLine").textContent.indexOf("مشمولة") !== -1 && $("#pbLine").textContent.indexOf("500 جيجا") !== -1,
        $("#pbLine").textContent);
     ok("the catalog heading says he now picks the package games",
-       $("#catSub").textContent.indexOf("بتختار ألعاب باقة 500 جيجا") !== -1 &&
+       $("#catSub").textContent.indexOf("بتختار ألعاب الباقة الشاملة") !== -1 &&
        $("#catSub").textContent.indexOf("مشمولة في سعر الباقة") !== -1, $("#catSub").textContent.slice(0, 60));
     ok("the per-game price line is hidden inside a package", $("#priceLine").hidden === true);
     ok("the bar asks for a first game before checkout",
@@ -1473,7 +1587,7 @@
     var pbFirst = $$("#grid .card")[0].getAttribute("data-id");
     $('.card[data-id="' + pbFirst + '"] .add').click();
     ok("adding a game in package mode leaves the cart closed", !$("#cart").classList.contains("open"));
-    ok("the bar counts the games picked", /1 لعبة/.test($("#pbCount").textContent), $("#pbCount").textContent);
+    ok("the bar counts the games picked", /لعبة واحدة/.test($("#pbCount").textContent), $("#pbCount").textContent);
     ok("the bar enables the next step once a game is picked",
        $("#pbGo").disabled === false && $("#pbGo").textContent.indexOf("كمّل") !== -1, $("#pbGo").textContent);
     $("#pbGo").click();
@@ -1926,6 +2040,87 @@
     }, { passive: true });
   }
 
+
+  // ---------- قائمة الموبايل: زرار واحد بدل صفين أزرار ----------
+  function bindMobileNav() {
+    var btn = document.getElementById("navBtn");
+    var nav = document.getElementById("siteNav");
+    var top = document.querySelector(".topbar");
+    if (!btn || !nav || !top) return;
+    function setOpen(on) {
+      top.classList.toggle("nav-open", on);
+      btn.setAttribute("aria-expanded", on ? "true" : "false");
+    }
+    btn.addEventListener("click", function () {
+      setOpen(!top.classList.contains("nav-open"));
+    });
+    nav.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("a")) setOpen(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" || e.key === "Esc") setOpen(false);
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth >= 860) setOpen(false);
+    });
+  }
+
+  // ---------- لايت بوكس: كل صورة رأي تتفتح بالحجم الكامل ----------
+  function bindLightbox() {
+    var box = document.getElementById("lightbox");
+    if (!box) return;
+    var img = document.getElementById("lbImg");
+    var scroll = document.getElementById("lbScroll");
+    var closeBtn = document.getElementById("lbClose");
+    var lastFocus = null;
+
+    function open(btn) {
+      lastFocus = btn;
+      img.setAttribute("src", btn.getAttribute("data-full"));
+      img.setAttribute("alt", btn.getAttribute("data-alt") || "");
+      box.hidden = false;
+      box.classList.add("open");
+      document.body.classList.add("lb-on");
+      var sbw = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.paddingInlineEnd = sbw > 0 ? sbw + "px" : "";
+      if (scroll) scroll.scrollTop = 0;
+      closeBtn.focus();
+    }
+    function close() {
+      if (box.hidden) return;
+      box.hidden = true;
+      box.classList.remove("open");
+      document.body.classList.remove("lb-on");
+      document.body.style.paddingInlineEnd = "";
+      img.removeAttribute("src");
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+      lastFocus = null;
+    }
+    document.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(".rev-open") : null;
+      if (!t) return;
+      e.preventDefault();
+      open(t);
+    });
+    closeBtn.addEventListener("click", close);
+    box.addEventListener("click", function (e) {
+      if (e.target === box || e.target === scroll) close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" || e.key === "Esc") close();
+    });
+    window.ME400_LB = { open: open, close: close };
+  }
+
+  // ---------- زرار واتساب مايغطّيش خانة البحث ----------
+  function bindFabSearch() {
+    var fab = document.getElementById("waFab");
+    var s = document.getElementById("search");
+    if (!fab || !s) return;
+    s.addEventListener("focus", function () { fab.classList.add("is-hidden"); });
+    s.addEventListener("blur", function () { fab.classList.remove("is-hidden"); });
+  }
+
   function init() {
     load();
     applyParams();
@@ -1943,6 +2138,9 @@
     setInterval(renderHours, 60000);
     bindStoreLinks();
     bindFabScroll();
+    bindMobileNav();
+    bindLightbox();
+    bindFabSearch();
     if (bootRoute.route === "game") renderGame(bootRoute.params && bootRoute.params.id);
     $("#custName").value = state.name || "";
     bind();

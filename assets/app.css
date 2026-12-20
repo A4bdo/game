@@ -1612,3 +1612,283 @@ body{font-size:17px;line-height:1.85}
 @media (min-width:860px) and (max-width:959px){
   .brand-txt small{display:none}
 }
+/* ===========================================================
+   ROUND 2 FIXES — copy, layout, mobile chrome, reviews lightbox
+   (appended: every rule here overrides the earlier layers)
+   =========================================================== */
+
+/* ---------- 1. readability on the inner routes ----------
+   The owner's banner stays the page backdrop, but on the inner
+   routes it is dimmed enough that its lettering, crown and the
+   English strip never read behind text. */
+body[data-route="packages"]::after,
+body[data-route="fitter"]::after,
+body[data-route="catalog"]::after,
+body[data-route="maintenance"]::after,
+body[data-route="warranty"]::after,
+body[data-route="reviews"]::after,
+body[data-route="pickup"]::after{
+  background:
+    radial-gradient(120% 95% at 50% 46%, rgba(6,4,14,.62), rgba(6,4,14,.74) 66%, rgba(6,4,14,.8) 100%),
+    linear-gradient(180deg, rgba(6,4,14,.66), rgba(6,4,14,.78)) !important;
+}
+
+/* the selected mode card used to lose its base colour to a gradient */
+.mode[aria-selected="true"]{
+  background:linear-gradient(150deg, rgba(64,38,116,.97), rgba(16,10,28,.985) 62%) !important;
+}
+.mode{background-color:rgba(13,10,24,.97)}
+.feat{background:rgba(10,6,18,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.suggest-cat{background:linear-gradient(180deg, rgba(18,12,32,.96), rgba(11,7,20,.95))}
+.suggest-cat.is-picks{background:rgba(11,7,20,.95)}
+.controls{background:rgba(9,7,16,.94)}
+.search{background:rgba(10,8,18,.97)}
+.pkg-note::before{background:radial-gradient(closest-side, rgba(7,5,16,.96), rgba(7,5,16,.9) 70%, rgba(7,5,16,0) 100%)}
+
+/* the reviews header sits on the backdrop with no panel of its own */
+.rev-head{
+  padding:14px 16px;border-radius:20px;
+  background:linear-gradient(180deg, rgba(11,8,20,.97), rgba(9,7,16,.96));
+  border:1px solid var(--line);
+}
+.rev-head .sub{margin-bottom:10px}
+.rev-count{margin:0}
+@media (max-width:699px){
+  .rev-head{padding:12px 14px}
+}
+
+/* ---------- 2. the الأوفر badge reads as a badge, not a bar ---------- */
+.pkg-badge{
+  position:relative;inset:auto;align-self:flex-start;
+  display:inline-flex;align-items:center;gap:5px;max-width:100%;
+  margin:0 0 2px;padding:3px 11px;border-radius:999px;
+  font-size:11.5px;font-weight:800;line-height:1.6;
+}
+.pkg header{display:flex;flex-direction:column;gap:2px}
+.pkg-cap{margin:0;font-size:13px;font-weight:700;color:#c9b3ff;letter-spacing:.2px}
+
+/* ---------- 3. the warranty row: two cards fill the row ---------- */
+@media (min-width:860px){
+  .info-grid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+}
+
+/* ---------- 4. mobile chrome: one menu button, one row ---------- */
+.nav-btn{display:none}
+@media (max-width:859px){
+  .topbar-in{height:56px;gap:10px}
+  .nav-btn{
+    display:inline-flex;flex-direction:column;justify-content:center;gap:4px;
+    width:40px;height:40px;padding:0 9px;flex:0 0 auto;
+    background:var(--surface);border:1px solid var(--line-2);border-radius:12px;
+    cursor:pointer;transition:background .18s ease;
+  }
+  .nav-btn:hover{background:var(--surface-2)}
+  .nav-btn-bar{display:block;height:2px;width:100%;border-radius:2px;background:var(--txt)}
+  .cart-btn{margin-inline-start:0;padding:8px 11px}
+  .mnav{
+    display:none;position:absolute;inset-inline:0;top:100%;z-index:45;
+    grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px 12px;
+    background:rgba(9,6,16,.99);border-bottom:1px solid var(--line);
+    box-shadow:0 26px 46px -22px #000;
+    max-height:calc(100vh - 90px);overflow-y:auto;
+    -webkit-mask-image:none;mask-image:none;
+  }
+  .topbar.nav-open .mnav{display:grid}
+  .mnav a{
+    display:flex;align-items:center;justify-content:center;
+    min-height:40px;padding:6px 10px;font-size:13px;border-radius:12px;
+  }
+  section[id],article[id]{scroll-margin-top:96px}
+}
+
+/* ---------- 5. tap targets ---------- */
+.thumb .add{width:40px;height:40px;font-size:17px;border-radius:12px;
+  inset-inline-start:8px;inset-inline-end:auto}
+.topnav a{display:inline-flex;align-items:center;min-height:40px}
+.hours-wa{display:inline-flex;align-items:center;min-height:40px}
+.cart-btn{min-height:40px}
+.hoursbar-in{padding-block:2px}
+
+/* ---------- 6. narrow screens (320 / 360) ---------- */
+@media (max-width:400px){
+  .wrap{padding-inline:12px}
+  .brand{gap:8px}
+  .brand-mark{font-size:12px;padding:5px 8px;border-radius:9px}
+  .brand-txt strong{font-size:12.5px}
+  .brand-txt small{display:none}
+  .topbar-in{gap:8px}
+  .cart-btn{padding:7px 9px;font-size:12.5px}
+  .cart-btn-txt{font-size:12.5px}
+  .hoursbar-in{font-size:11px;gap:6px}
+  .hours-time{font-size:10.5px}
+  .offer-price{font-size:26px}
+}
+@media (max-width:339px){
+  .cart-btn-txt{display:none}
+  .cart-btn{padding:7px 8px}
+  .brand-txt{display:none}
+}
+
+/* ---------- 7. WhatsApp button never sits on a control ---------- */
+@media (max-width:899px){
+  .wa-fab{inset-inline-start:auto;inset-inline-end:14px;bottom:14px;width:46px;height:46px}
+  .wa-fab svg{width:24px;height:24px}
+  .grid{padding-bottom:84px}
+  #reviews{padding-bottom:84px}
+}
+.cart.open ~ .wa-fab{opacity:0;pointer-events:none}
+body.lb-on .wa-fab{display:none}
+.foot-addr{margin:6px 0 0;font-size:12.5px;line-height:1.85;color:var(--muted-2);max-width:36ch}
+
+/* ---------- 8. reviews: bigger cards on phones + lightbox ---------- */
+.rev-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;line-height:0}
+.rev-open:focus-visible{outline:2px solid var(--violet);outline-offset:-3px}
+.rev-card{position:relative}
+.rev-card::after{
+  content:"⤢";position:absolute;inset-block-end:8px;inset-inline-end:8px;
+  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(9,7,16,.82);border:1px solid rgba(255,255,255,.28);
+  color:#fff;font-size:13px;font-weight:800;pointer-events:none;
+}
+@media (max-width:699px){
+  #reviews .wrap{padding-inline:0}
+  #reviews .rev-head,#reviews .rev-fine,#reviews .rev-cta{margin-inline:14px}
+  .rev-grid{gap:10px}
+  .rev-card{border-radius:0;border-inline:0;border-bottom-width:1px}
+  .rev-card img{aspect-ratio:auto}
+}
+
+.lightbox{
+  position:fixed;inset:0;z-index:130;display:none;
+  background:rgba(4,3,10,.97);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.lightbox.open{display:block}
+.lb-scroll{
+  position:absolute;inset:0;overflow:auto;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-overflow-scrolling:touch;
+}
+.lb-img{display:block;width:auto;height:auto;margin:auto;border-radius:10px;
+  max-width:min(1152px,94vw);max-height:88vh}
+.lb-close{
+  position:fixed;top:12px;inset-inline-end:12px;z-index:2;
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(20,14,34,.94);border:1px solid var(--line-2);
+  color:#fff;font-size:17px;font-weight:800;cursor:pointer;
+}
+.lb-close:hover{background:rgba(40,28,64,.98)}
+.lb-hint{
+  position:fixed;inset-inline:0;bottom:10px;z-index:2;margin:0;text-align:center;
+  font-size:12px;font-weight:700;color:#d6cdea;pointer-events:none;
+  text-shadow:0 2px 10px rgba(0,0,0,.9);
+}
+body.lb-on{overflow:hidden}
+@media (max-width:859px){
+  .lb-scroll{display:block;padding:0}
+  .lb-img{max-width:none;max-height:none;border-radius:8px;margin:0}
+  .lb-close{top:10px;inset-inline-end:10px}
+  .lb-hint{font-size:11.5px;bottom:8px}
+}
+
+/* ---------- 9. hours bar: one line that shrinks instead of pushing the page ---------- */
+.hoursbar-in{min-height:40px;padding-block:0;gap:8px}
+.hours-time{min-width:0;flex:1 1 auto}
+.hours-state,.hours-wa{flex:0 0 auto}
+@media (max-width:859px){
+  .topbar-in{height:54px}
+  .hoursbar-in{padding-inline:12px}
+}
+
+/* ---------- 10. narrow phones: the contrast plates must not stick out ---------- */
+@media (max-width:400px){
+  .cat-head::before,.maint-head::before,.pkg-head::before,
+  .pkg-note::before,.controls::before{inset-inline:-12px}
+  .hero-copy::before{inset-inline:-12px}
+}
+
+/* ---------- 11. «قبل ما تكلّمنا»: معلومات قبل أول رسالة ---------- */
+.preface{
+  margin-top:18px;padding:16px 18px;border-radius:20px;
+  background:linear-gradient(180deg, rgba(13,10,24,.975), rgba(10,8,18,.975));
+  border:1px solid rgba(160,130,255,.26);
+  box-shadow:0 20px 44px -34px rgba(0,0,0,.9);
+}
+.preface-title{
+  margin:0 0 10px;font-size:15px;font-weight:800;color:#eadcff;
+  display:flex;align-items:center;gap:8px;
+}
+.preface-title::before{
+  content:"";width:8px;height:8px;border-radius:50%;flex:0 0 auto;
+  background:linear-gradient(150deg,#a855f7,#38bdf8);
+}
+.preface-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.preface-list li{
+  position:relative;padding-inline-start:14px;
+  font-size:14px;line-height:1.8;color:var(--muted);
+}
+.preface-list li::before{
+  content:"";position:absolute;inset-inline-start:0;top:10px;
+  width:5px;height:5px;border-radius:50%;background:rgba(160,130,255,.75);
+}
+.preface-list b{color:#fff;font-weight:800}
+@media (max-width:640px){
+  .preface{padding:14px 15px;margin-top:14px}
+  .preface-list li{font-size:13.5px;line-height:1.8}
+}
+#packages .preface{margin:4px 0 18px}
+.foot-link{white-space:nowrap}
+.rev-src{margin:0 0 14px;font-size:13px;font-weight:700;color:var(--muted-2)}
+.rev-src a{color:#dcc8ff;border-bottom:1px solid rgba(192,132,252,.45)}
+.rev-src a:hover{color:#fff}
+
+/* ---------- 12. card corner clean-up + narrow hours bar ---------- */
+/* الحجم بيقعد شمال الكارت، وزر الإضافة يمين، فزرار واتساب العائم مش بيغطي أي زر */
+.thumb .tag-size{inset-inline-start:auto;inset-inline-end:8px}
+/* شارة التكبير في الآراء بعيدة عن زرار واتساب العائم */
+.rev-card::after{inset-inline-end:auto;inset-inline-start:8px}
+@media (max-width:360px){
+  .hoursbar-in{flex-wrap:wrap;justify-content:center;row-gap:1px;min-height:0;padding-block:3px}
+  .hours-time{order:3;flex:1 1 100%;text-align:center;font-size:10.5px}
+}
+@media (max-width:339px){
+  /* السلة تفضل بكلمة واضحة، والبراند النصي هو اللي بيتشال */
+  .cart-btn-txt{display:inline}
+  .cart-btn{padding:7px 9px}
+}
+@media (min-width:340px) and (max-width:360px){
+  /* 360: سطر واحد كفاية، بنرجع لحجم البار العادي */
+  .hoursbar-in{flex-wrap:nowrap;min-height:40px;padding-block:0}
+  .hours-time{order:0;flex:1 1 auto;text-align:start}
+}
+
+/* ---------- 13. صور المحل (من فيديو صاحب المحل) ---------- */
+.shop-shot{margin:0 0 16px;max-width:440px}
+.shop-shot img{width:100%;height:auto;max-width:440px;border-radius:16px;border:1px solid var(--line);
+  box-shadow:0 18px 40px -28px #000;background:#0a1626}
+.shop-shot figcaption{margin-top:8px;font-size:12.5px;font-weight:700;color:var(--muted-2)}
+.shop-sec{padding-top:10px}
+.shop-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:720px}
+@media (min-width:700px){.shop-strip{grid-template-columns:repeat(5,minmax(0,1fr));max-width:880px}}
+.shop-strip figure{margin:0}
+.shop-strip img{width:100%;height:auto;max-width:440px;border-radius:14px;border:1px solid var(--line);background:#0a1626}
+.shop-strip figcaption{margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);text-align:center}
+.shop-strip:hover img{border-color:rgba(192,132,252,.5)}
+@media (max-width:400px){
+  .shop-strip{gap:8px}
+  .shop-strip figcaption{font-size:11.5px}
+}
+.shop-strip{padding:10px;border-radius:18px;background:rgba(11,8,20,.97);border:1px solid var(--line)}
+.shop-strip figcaption{color:#e2d9f2}
+
+/* الصور الحقيقية للمحل: قصيرة الطول ومتبادلة الارتفاع */
+.shop-strip img,.shop-shot img{aspect-ratio:auto}
+.shop-strip figure{display:flex;flex-direction:column}
+.shop-strip img{object-fit:cover;aspect-ratio:4/3}
+.shop-shot img{aspect-ratio:auto}
+
+/* خمس صور في الشريط: آخر واحدة لوحدها في سطر بتاخد العرض كله على الموبايل */
+@media (max-width:699px){
+  .shop-strip figure:last-child:nth-child(odd){grid-column:1 / -1}
+  .shop-strip figure:last-child:nth-child(odd) img{aspect-ratio:16/10}
+}

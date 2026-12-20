@@ -1,0 +1,55 @@
+# ME400 — round 2 fixes
+
+Files in this zip (unzip over the repo folder, Overwrite all):
+
+- `index.html` — copy fixes, trust block, Facebook link, reviews lightbox markup, LocalBusiness + FAQPage JSON-LD, labels/aria
+- `assets/app.css` — readability on inner routes, mobile chrome, 320/360 fixes, tap targets, warranty row, badge, reviews cards + lightbox
+- `assets/app.js` — Arabic search (aliases + normalisation), plural counts, package name, lightbox/menu/FAB behaviour
+- `assets/games.js` — two size corrections (GTA Vice City, Call of Duty: Modern Warfare)
+- `assets/shop/shop-front.webp` (850x1280, 159 KB), `shop-front-b.webp` (850x1280, 172 KB), `shop-counter.png` (960x830), `shop-inside.png` (960x478), `shop-tv.png` (960x740) — the real shop photos (new folder)
+- `sitemap.xml`, `robots.txt` — new
+
+Nothing else in the repo changed: the fifteen review images, their names and order, the game titles, the prices, the warranty length, the phone numbers and the hours are untouched.
+
+## Copy
+- «15 آراء» → «15 رأيًا»; «4 لعبة» → «4 ألعاب» (counts now use Arabic plurals); «استجرام» → «إنستجرام» in body text and alt text.
+- One address everywhere: «127 مساكن مكي، ساقية مكي، الجيزة، أمام مكتب صحة الجيزة رابع، متفرع من شارع البحر الأعظم، الجيزة» (pickup page, footer, WhatsApp message).
+- One name per package: the 400ج / 500 جيجا package is «الباقة الشاملة» everywhere; the 700ج one stays «باقة 1 تيرا».
+- «بدل 500ج» removed (no reference price is stated anywhere, so no discount is claimed).
+- «50ج للعبة · 35ج من لعبتين» → «50ج للعبة واحدة · 35ج للعبة من لعبتين أو أكتر».
+- «أجهزة» dropped from the logo tagline and the footer; nothing claims consoles or accessories are sold.
+- Warranty: the list now says «التعديل اتحذف لوحده أو بسبب تحديث», and the page states the owner's rule — the console is tested before handover and given back working, anything caused by the modification is repaired free, anything else (like a customer-caused software problem) is not covered.
+
+## Owner's confirmed facts (new «قبل ما تكلّمنا» block)
+On الرئيسية (under the offer strip) and on الباقات (above the package cards):
+firmware 14.04 and below, online play stops after the modification, no fixed turnaround (time depends on the package and the number of games, appointment agreed in the shop at drop-off), warranty covers what the modification caused, and what is not covered.
+Same facts in the FAQ (three new entries) and in the FAQPage JSON-LD.
+Facebook page link in the footer and in the reviews intro. No Instagram, TikTok or map link.
+الصيانة now says controller work is grip/cover and button membrane only — no soldering, no analog sticks — and console software only, no console parts.
+
+## Catalog and fitter
+- GTA Vice City 223.1 → 10.8 GB (Definitive Edition PS4 download 10.768 GB).
+- Call of Duty: Modern Warfare 9.4 → 145.5 GB (PS4 install size, outsidergaming list).
+- Arabic search: alias map (فيفا، بيس، كورة، باتمان، جاتا/gta، كول أوف ديوتي/كولف ديوتي، اساسن/اساسين، ريزدنت، موردور، سبايدر، نيد فور سبيد/نید), Arabic diacritic and alef/hamza/ta-marbuta normalisation, Arabic-Indic digit normalisation, Latin terms matched on word boundaries. «فيفا» returns the 12 FIFA titles, «بيس» the 17 PES titles, «كورة» the football titles, «gta» the GTA titles. Genuine misses keep the empty state.
+
+## Layout and mobile
+- Inner routes: the backdrop is dimmed and the panels are opaque enough that the ME400 letters, the crown and the English strip no longer read behind text.
+- Mobile chrome: the two rows of nav pills became one menu button (dropdown, 40px rows) — sticky chrome is ~95px at 390 instead of 178px.
+- 320/360: no horizontal scroll, cart button and badge fully visible, hours bar wraps instead of clipping.
+- WhatsApp button moved to the free corner and it hides while scrolling, while the search field is focused and while the cart or the lightbox is open; the add-to-cart button moved to the opposite corner.
+- الضمان: the two cards now fill the row.
+- الأوفر is a pill badge on the card instead of a full-width bar.
+- Reviews: every image opens full size in a lightbox (Escape closes, focus returns, no layout shift), the cards are full-bleed on phones and the zoomed view is the readable one.
+- Tap targets: add-to-cart 40×40, nav items and the hours-bar link ≥40px.
+
+## Shop photos
+- مكان الاستلام: the storefront photo above the address, with a caption; the address and the hours are unchanged.
+- الرئيسية: a strip of the five photos (واجهة المحل / الواجهة بالليل / الكاونتر / من جوه / شاشة شغالة) before the reviews section, the whole strip linked to مكان الاستلام. Two per row on phones (the odd last one takes the full row), five across on desktop.
+- The two exterior photos ship as WebP (159 KB and 172 KB, down from 1.5 MB PNGs), same 850x1280 ratio; width/height set on every img from its own file. Alt text describes each photo. No map and no map placeholder.
+
+## Technical and SEO
+- Duplicate meta description removed.
+- `sitemap.xml` and `robots.txt` added.
+- LocalBusiness JSON-LD (name, address, phone, 12:00–23:59 daily, sameAs Facebook) and FAQPage JSON-LD for the seven FAQ entries. No rating aggregate, no geo (the address cannot be geocoded reliably without a map link).
+- `#custName`, `#unknownOk`, `#fitPop` carry aria-labels.
+- Reviews page: all fifteen images keep `loading="lazy"` with `width`/`height`; the PNGs are untouched.
