@@ -8,7 +8,7 @@ Files in this zip (unzip over the repo folder, Overwrite all):
 - `assets/site.webmanifest` — app name and short name
 - `README.md` — the title line
 - `assets/games.js` — two size corrections (GTA Vice City, Call of Duty: Modern Warfare)
-- `assets/shop/shop-front.webp` (850x1280, 159 KB), `shop-front-b.webp` (850x1280, 172 KB), `shop-counter.png` (960x830), `shop-inside.png` (960x478), `shop-tv.png` (960x740) — the real shop photos (new folder)
+- `assets/shop/shop-front.webp` (850x1280, 143 KB — the approved storefront with the espresso machine turned inward), `shop-front-b.webp` (850x1280, 172 KB), `shop-counter.png` (960x830), `shop-inside.png` (960x478), `shop-tv.png` (960x740) — the real shop photos (new folder)
 - `sitemap.xml`, `robots.txt` — new
 
 Nothing else in the repo changed: the fifteen review images, their names and order, the game titles, the prices, the warranty length, the phone numbers and the hours are untouched.
@@ -42,13 +42,14 @@ Facebook page link in the footer and in the reviews intro. No Instagram, TikTok 
 - WhatsApp button moved to the free corner and it hides while scrolling, while the search field is focused and while the cart or the lightbox is open; the add-to-cart button moved to the opposite corner.
 - الضمان: the two cards now fill the row.
 - الأوفر is a pill badge on the card instead of a full-width bar.
-- Reviews: every image opens full size in a lightbox (Escape closes, focus returns, no layout shift), the cards are full-bleed on phones and the zoomed view is the readable one.
+- Reviews: every image opens in a lightbox that fits the screen — at most 92vw by 80vh, aspect ratio kept, centred and letterboxed on a dark backdrop, never cropped and never wider than the window. Tap anywhere (or the close button, or Esc) closes it; the page behind does not scroll. The cards are full-bleed on phones.
+- Reviews header: the intro paragraph is gone. The heading, the Facebook line and the «15 رأيًا» count now sit on one row so the panel does not leave a hole.
 - Tap targets: add-to-cart 40×40, nav items and the hours-bar link ≥40px.
 
 ## Shop photos
 - مكان الاستلام: the storefront photo above the address, with a caption; the address and the hours are unchanged.
-- الرئيسية: a strip of the five photos (واجهة المحل / الواجهة بالليل / الكاونتر / من جوه / شاشة شغالة) before the reviews section, the whole strip linked to مكان الاستلام. Two per row on phones (the odd last one takes the full row), five across on desktop.
-- The two exterior photos ship as WebP (159 KB and 172 KB, down from 1.5 MB PNGs), same 850x1280 ratio; width/height set on every img from its own file. Alt text describes each photo. No map and no map placeholder.
+- الرئيسية: one big photo of the storefront before the reviews section — full width of the column, caption underneath, linked to مكان الاستلام. It reads as a single deliberate photo, not a one-item grid. On phones it shows in its own portrait shape; from 700px it is cropped to a 16:10 band that keeps the lit sign and the entrance. The other four shop photos are still in `assets/shop/` but no longer shown.
+- The exterior photos ship as WebP (143 KB and 172 KB, down from 1.5 MB PNGs), same 850x1280 ratio; width/height set on every img from its own file. Alt text describes each photo. No map and no map placeholder.
 
 ## Technical and SEO
 - Duplicate meta description removed.

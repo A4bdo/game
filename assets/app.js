@@ -2180,9 +2180,8 @@
       open(t);
     });
     closeBtn.addEventListener("click", close);
-    box.addEventListener("click", function (e) {
-      if (e.target === box || e.target === scroll) close();
-    });
+    // أي دوسة جوه الصورة الكبيرة بتقفلها، مش بس اللي برّاها
+    box.addEventListener("click", function () { close(); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" || e.key === "Esc") close();
     });

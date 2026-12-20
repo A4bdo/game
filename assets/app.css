@@ -1765,12 +1765,19 @@ body.lb-on .wa-fab{display:none}
 }
 .lightbox.open{display:block}
 .lb-scroll{
-  position:absolute;inset:0;overflow:auto;
+  position:absolute;inset:0;overflow:hidden;
   display:flex;align-items:center;justify-content:center;
-  -webkit-overflow-scrolling:touch;
+  padding:0;
 }
-.lb-img{display:block;width:auto;height:auto;margin:auto;border-radius:10px;
-  max-width:min(1152px,94vw);max-height:88vh}
+/* الصورة بتتقاس على الشاشة: مش أكبر من 92% من العرض ولا 80% من الطول، وبنسبتها */
+.lb-img{
+  display:block;width:auto;height:auto;margin:auto;
+  max-width:92vw;max-height:80vh;
+  object-fit:contain;
+  border-radius:10px;
+  background:#0b0812;
+  box-shadow:0 30px 80px -40px #000;
+}
 .lb-close{
   position:fixed;top:12px;inset-inline-end:12px;z-index:2;
   width:44px;height:44px;border-radius:50%;
@@ -1785,8 +1792,7 @@ body.lb-on .wa-fab{display:none}
 }
 body.lb-on{overflow:hidden}
 @media (max-width:859px){
-  .lb-scroll{display:block;padding:0}
-  .lb-img{max-width:none;max-height:none;border-radius:8px;margin:0}
+  .lb-img{border-radius:8px}
   .lb-close{top:10px;inset-inline-end:10px}
   .lb-hint{font-size:11.5px;bottom:8px}
 }
@@ -1968,4 +1974,35 @@ body.lb-on{overflow:hidden}
 @media (min-width:860px){
   .hoursbar{position:sticky;top:0;z-index:41}
   .topbar{top:40px}
+}
+
+/* ---------- 15. آراء العملاء: الفقرة التعريفية اتشالت، فالهيدر بيتلم ---------- */
+.rev-head{flex-wrap:nowrap;gap:14px}
+.rev-head>div{flex:1 1 200px;min-width:0}
+.rev-head .h2{margin-bottom:4px}
+.rev-head .rev-src{margin:0}
+@media (max-width:400px){
+  .rev-head{padding:11px 12px}
+  .rev-head .h2{font-size:19px}
+}
+
+/* ---------- 16. صورة المحل في الرئيسية: صورة واحدة كبيرة، مش شبكة ---------- */
+.shop-hero{display:block;max-width:980px;margin:0 auto}
+.shop-hero figure{margin:0}
+.shop-hero img{
+  display:block;width:100%;height:auto;
+  border-radius:20px;border:1px solid var(--line);
+  background:#0a1626;
+  box-shadow:0 26px 60px -40px #000;
+  transition:border-color .18s ease;
+}
+.shop-hero:hover img{border-color:rgba(192,132,252,.5)}
+.shop-hero figcaption{
+  margin-top:10px;text-align:center;
+  font-size:13px;font-weight:700;color:var(--muted-2);
+}
+@media (min-width:700px){
+  /* الصورة كاملة بنسبتها، من غير أي قص، ومحدودة العرض عشان متبلعش الصفحة */
+  .shop-hero{max-width:560px}
+  .shop-hero figcaption{font-size:13.5px}
 }
