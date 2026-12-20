@@ -1520,3 +1520,58 @@ body{font-size:17px;line-height:1.85}
 @media (min-width:820px){.game-info{position:sticky;top:calc(var(--topbar-h,96px) + 12px)}}
 /* صفحة اللعبة فيها زرار واتساب واضح في المسار، فالزر العائم بيختفي عشان ميزحمهوش */
 .route-game .wa-fab{display:none}
+
+/* ---------- جولة تانية: تعتيم كامل + تفاصيل ---------- */
+/* بانل «الأكثر طلباً» معتم */
+.feat{background:rgba(10,7,18,.97) !important;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* الفوتر معتم تماماً */
+.footer{background:#0a0712 !important}
+/* حالة البحث الفاضي ليها بانل */
+.empty{background:rgba(12,9,22,.97);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:26px 18px 22px;margin:8px 0 4px}
+.empty .miss-box{background:rgba(9,7,16,.96)}
+
+/* التاجات الصغيرة 11 بكسل على الأقل */
+.tag,.tag-genre,.tag-pop,.tag-plat,.tag-size,.card .tag{font-size:11px !important}
+@media (min-width:900px){.tag,.tag-genre,.tag-pop,.tag-plat,.tag-size,.card .tag{font-size:11.5px !important}}
+
+/* صف الفلاتر بيلف على سطرين على الموبايل بدل ما يتقطع */
+@media (max-width:640px){
+  /* صف الفلاتر: سطر واحد بيتسحب، مع إشارة إن فيه باقي */
+  #chips,.controls .chips{
+    flex-wrap:nowrap;overflow-x:auto;
+    -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent);
+    mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent);
+    padding-inline-end:26px;
+  }
+  .controls{position:relative}
+  .controls::after{
+    content:"‹";position:absolute;inset-inline-end:8px;bottom:8px;
+    width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(160,110,255,.35);border:1px solid rgba(192,132,252,.55);
+    color:#fff;font-size:16px;font-weight:900;line-height:1;pointer-events:none;
+  }
+  .fit-row .chips{flex-wrap:wrap;overflow-x:visible;row-gap:8px}
+}
+
+/* صفحة اللعبة: الكلام يمين والغلاف شمال زي باقي الموقع */
+@media (min-width:820px){
+  .game-hero{grid-template-columns:minmax(0,1fr) minmax(0,420px)}
+  .game-art{order:2}
+  .game-info{order:1}
+}
+
+/* الأكثر طلباً: لو الكارت الأخير لوحده ياخد السطر كله */
+@media (max-width:640px){
+  .feat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feat-item:last-child:nth-child(odd){grid-column:1 / -1}
+  .feat-item:last-child:nth-child(odd) .card{max-width:calc(50% - 5px);margin:0 auto}
+}
+
+/* روابط الفوتر: مش ملزوقة في بعض */
+.foot-contact{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:flex-end}
+.foot-contact .wa-inline{white-space:nowrap}
+@media (max-width:640px){.foot-contact{justify-content:flex-start;gap:10px 16px}}
+
+/* صفحة اللعبة: تعتيم أكتر للبانل الكبير */
+#game .wrap{background:rgba(9,7,16,.97) !important}
+.game-info{background:rgba(11,8,20,.98) !important}
