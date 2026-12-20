@@ -1577,7 +1577,7 @@ body{font-size:17px;line-height:1.85}
 .game-info{background:rgba(11,8,20,.98) !important}
 
 /* ===== آراء العملاء: الصفحة الكاملة + الشريط الصغير في الضمان ===== */
-.rev-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rev-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .rev-head .sub{margin-bottom:14px}
 .rev-count{margin:0 0 16px;font-size:13.5px;font-weight:800;color:var(--muted);
   background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 13px;white-space:nowrap}
@@ -1844,9 +1844,6 @@ body.lb-on{overflow:hidden}
 }
 #packages .preface{margin:4px 0 18px}
 .foot-link{white-space:nowrap}
-.rev-src{margin:0 0 14px;font-size:13px;font-weight:700;color:var(--muted-2)}
-.rev-src a{color:#dcc8ff;border-bottom:1px solid rgba(192,132,252,.45)}
-.rev-src a:hover{color:#fff}
 
 /* ---------- 12. card corner clean-up + narrow hours bar ---------- */
 /* الحجم بيقعد شمال الكارت، وزر الإضافة يمين، فزرار واتساب العائم مش بيغطي أي زر */
@@ -1980,7 +1977,6 @@ body.lb-on{overflow:hidden}
 .rev-head{flex-wrap:nowrap;gap:14px}
 .rev-head>div{flex:1 1 200px;min-width:0}
 .rev-head .h2{margin-bottom:4px}
-.rev-head .rev-src{margin:0}
 @media (max-width:400px){
   .rev-head{padding:11px 12px}
   .rev-head .h2{font-size:19px}
@@ -1998,11 +1994,22 @@ body.lb-on{overflow:hidden}
 }
 .shop-hero:hover img{border-color:rgba(192,132,252,.5)}
 .shop-hero figcaption{
-  margin-top:10px;text-align:center;
-  font-size:13px;font-weight:700;color:var(--muted-2);
+  /* الكابشن على بلاطة صغيرة عشان يبان فوق خلفية الصفحة */
+  width:fit-content;margin:10px auto 0;padding:5px 12px;border-radius:999px;
+  background:rgba(9,7,16,.86);border:1px solid rgba(255,255,255,.08);
+  text-align:center;
+  font-size:13px;font-weight:700;color:#d6cdea;
 }
 @media (min-width:700px){
   /* الصورة كاملة بنسبتها، من غير أي قص، ومحدودة العرض عشان متبلعش الصفحة */
   .shop-hero{max-width:560px}
   .shop-hero figcaption{font-size:13.5px}
 }
+
+/* ---------- 17. أيقونة فيسبوك جوه لينك الفوتر ---------- */
+.soc-link{display:inline-flex;align-items:center}
+.soc-ico{vertical-align:-2px;margin-inline-end:6px;flex:0 0 auto}
+
+/* ---------- 18. الفقرة تحت عنوان الآراء: سطر واحد على الديسكتوب ---------- */
+.rev-head .sub{max-width:none;margin:6px 0 0}
+.rev-head .rev-count{margin-top:4px}
