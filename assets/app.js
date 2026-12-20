@@ -176,6 +176,7 @@
     var hasImg = !!g.img;
     return '' +
       '<article class="card' + (inCart ? " in" : "") + '" data-id="' + g.id + '">' +
+        '<a class="card-hit" href="#game?id=' + encodeURIComponent(g.id) + '" aria-label="صفحة ' + g.name + '"></a>' +
         '<div class="thumb' + (hasImg ? " has-img" : "") + ' g-' + (g.g || "action") + '">' +
           (hasImg
             ? '<img class="thumb-img" src="' + g.img + '" alt="صورة لعبة ' + g.name + '" loading="lazy" decoding="async">'
@@ -342,7 +343,7 @@
   function featCard(g) {
     return '<div class="feat-item">' + cardHTML(g) + '</div>';
   }
-  var ROUTES = ["home", "packages", "fitter", "catalog", "maintenance", "warranty", "pickup"];
+  var ROUTES = ["home", "packages", "fitter", "catalog", "maintenance", "warranty", "pickup", "game"];
   function parseHash() {
     var raw = (location.hash || "").replace(/^#/, "");
     var qi = raw.indexOf("?");
@@ -361,6 +362,7 @@
     return parseHash().route;
   }
   function showRoute(name) {
+    document.body.classList.toggle("route-game", name === "game");
     var blocks = document.querySelectorAll("[data-routes]");
     for (var i = 0; i < blocks.length; i++) {
       var list = (blocks[i].getAttribute("data-routes") || "").split(" ");
@@ -375,7 +377,15 @@
     }
   }
   function hashFor(name, params) {
-    return "#" + name + (params && params.p ? "?p=" + params.p : "");
+    var qs = [];
+    if (params) {
+      for (var k in params) {
+        if (!params.hasOwnProperty(k)) continue;
+        if (params[k] === "" || params[k] == null) continue;
+        qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k]));
+      }
+    }
+    return "#" + name + (qs.length ? "?" + qs.join("&") : "");
   }
   function setHash(name, params) {
     var h = hashFor(name, params);
@@ -399,6 +409,7 @@
       view.page = Math.max(1, parseInt((params && params.p) || "1", 10) || 1);
       renderCatalog();
     }
+    if (name === "game") renderGame(params && params.id);
   }
   function initRoutes() {
     showRoute(routeFromHash());
@@ -419,10 +430,20 @@
       if (!link) return;
       var href = link.getAttribute("href");
       if (!href || href.length < 2) return;
-      var name = href.slice(1);
+      var raw = href.slice(1);
+      var qi = raw.indexOf("?");
+      var name = qi === -1 ? raw : raw.slice(0, qi);
       if (ROUTES.indexOf(name) === -1) return;
+      var params = {};
+      if (qi !== -1) {
+        raw.slice(qi + 1).split("&").forEach(function (kv) {
+          if (!kv) return;
+          var pr = kv.split("=");
+          params[decodeURIComponent(pr[0])] = decodeURIComponent(pr[1] || "");
+        });
+      }
       e.preventDefault();
-      goRoute(name);
+      goRoute(name, params);
     });
   }
 
@@ -690,6 +711,10 @@
   }
 
   function renderAll() {
+    if (routeFromHash() === "game") {
+      var gp = parseHash().params;
+      renderGame(gp && gp.id);
+    }
     renderFeat();
     renderModes();
     renderPkgBar();
@@ -1743,7 +1768,11 @@
        (function () {
          var c = document.body.cloneNode(true);
          Array.prototype.forEach.call(c.querySelectorAll("script,style"), function (n) { n.remove(); });
-         return c.textContent.indexOf("★★★★★") === -1 && !/تقييمات العملاء|آراء العملاء/.test(c.textContent);
+         // مكان التقييمات مسموح، بس من غير نجوم ولا اقتباسات ولا أسماء
+         var slots = Array.prototype.slice.call(c.querySelectorAll("#reviewsGrid .review-slot"));
+         var slotsEmpty = slots.every(function (s) { return s.textContent.trim() === "مكان صورة"; });
+         return c.textContent.indexOf("★★★★★") === -1 &&
+           !/آراء العملاء|قال عنا|رأي العميل/.test(c.textContent) && slotsEmpty;
        })());
 
     // 8. persistence round-trip
@@ -1787,6 +1816,109 @@
   }
 
   /* ---------- boot ---------- */
+  /* ---------- مواعيد العمل ---------- */
+  // 12 الظهر – 12 بالليل كل يوم، بتوقيت القاهرة
+  function cairoHour() {
+    try {
+      var f = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", hour12: false });
+      return parseInt(f.format(new Date()), 10);
+    } catch (e) { return new Date().getHours(); }
+  }
+  function storeOpen() { return cairoHour() >= 12; }
+  function renderHours() {
+    var open = storeOpen();
+    var txt = open ? "مفتوح دلوقتي" : "مقفول دلوقتي";
+    var bar = document.getElementById("hoursBar");
+    if (bar) { bar.classList.toggle("is-open", open); bar.classList.toggle("is-closed", !open); }
+    var st = document.getElementById("hoursStateTxt");
+    if (st) st.textContent = txt;
+    var pu = document.getElementById("hoursPickup");
+    if (pu) {
+      var sp = pu.querySelector("span");
+      if (sp) sp.textContent = txt;
+      pu.classList.toggle("is-open", open);
+      pu.classList.toggle("is-closed", !open);
+    }
+  }
+
+  /* ---------- روابط واتساب الجاهزة ---------- */
+  function waTo(text) {
+    return "https://wa.me/" + STORE.whatsapp + (text ? "?text=" + encodeURIComponent(text) : "");
+  }
+  function bindStoreLinks() {
+    var links = {
+      waHeader: "عايز أستفسر عن تجهيز جهاز PS4",
+      waFab: "عايز أستفسر عن تجهيز جهاز PS4",
+      heroWa: "عايز أستفسر عن تجهيز جهاز PS4",
+      waFooter: "عايز أستفسر عن الباقات والألعاب",
+      waPickup: "عايز أعرف مواعيد الاستلام من المحل",
+      waMod: "عايز أعدّل جهازي من غير ألعاب، عايز أعرف التفاصيل"
+    };
+    for (var id in links) {
+      if (!links.hasOwnProperty(id)) continue;
+      var el = document.getElementById(id);
+      if (el) { el.href = waTo(links[id]); el.target = "_blank"; el.rel = "noopener"; }
+    }
+  }
+
+  /* ---------- صفحة اللعبة ---------- */
+  function renderGame(id) {
+    var box = document.getElementById("gameWrap");
+    if (!box) return;
+    var g = game(id || "");
+    if (!g) {
+      box.innerHTML = '<p class="game-missing">اللعبة دي مش موجودة عندنا. <a href="#catalog">ارجع لقايمة الألعاب</a></p>';
+      return;
+    }
+    var inCart = state.items.indexOf(g.id) !== -1;
+    var pkg = STORE.packages[state.pkg];
+    var price = state.mode === "package"
+      ? '<span class="lad lad-inc"><b>مشمولة</b> في ' + pkg.label + '</span>'
+      : '<span class="lad"><b>' + egp(STORE.singlePrice) + '</b> للعبة واحدة</span>' +
+        '<span class="lad lad-many"><b>' + egp(STORE.bundlePrice) + '</b> للعبة من لعبتين أو أكتر</span>';
+    var size = knownSize(g) ? gb(g.size) + (g.est ? " (تقديري)" : "") : "قيد التأكيد";
+    var ask = "عايز أستفسر عن لعبة: " + g.name;
+    box.innerHTML =
+      '<a class="game-back" href="#catalog">‹ رجوع لقايمة الألعاب</a>' +
+      '<div class="game-hero">' +
+        '<div class="game-art' + (g.img ? "" : " no-img") + '">' +
+          (g.img ? '<img src="' + g.img + '" alt="صورة لعبة ' + g.name + '">' : '<span class="cover-mark">' + mark(g.name) + '</span>') +
+        '</div>' +
+        '<div class="game-info">' +
+          '<h1 class="game-title" dir="auto">' + g.name + '</h1>' +
+          '<div class="game-tags">' +
+            '<span class="tag tag-genre">' + g.genre + '</span>' +
+            (g.pop ? '<span class="tag tag-pop">شائعة</span>' : '') +
+            '<span class="tag tag-plat">PS4</span>' +
+          '</div>' +
+          '<dl class="game-facts">' +
+            '<div><dt>النوع</dt><dd>' + g.genre + '</dd></div>' +
+            '<div><dt>الحجم</dt><dd>' + size + '</dd></div>' +
+          '</dl>' +
+          '<div class="game-price">' + price + '</div>' +
+          '<button class="btn btn-primary btn-block" type="button" data-add="' + g.id + '">' +
+            (inCart ? "شيلها من السلة" : "ضيفها للسلة") + '</button>' +
+          '<a class="btn btn-wa btn-block" href="' + waTo(ask) + '" target="_blank" rel="noopener">اسأل عنها على واتساب</a>' +
+          '<p class="game-fine">مفيش دفع على الموقع · السعر بيتأكد على واتساب · <a href="#catalog">شوف ألعاب تانية</a></p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  // الزر العائم بيختفي وانت بتنزل في الصفحة، ويرجع لما توقف
+  function bindFabScroll() {
+    var fab = document.getElementById("waFab");
+    if (!fab) return;
+    var lastY = window.pageYOffset || 0, t = null;
+    window.addEventListener("scroll", function () {
+      var y = window.pageYOffset || 0;
+      if (y > lastY + 8) fab.classList.add("is-hidden");
+      else if (y < lastY - 8) fab.classList.remove("is-hidden");
+      lastY = y;
+      if (t) clearTimeout(t);
+      t = setTimeout(function () { fab.classList.remove("is-hidden"); }, 650);
+    }, { passive: true });
+  }
+
   function init() {
     load();
     applyParams();
@@ -1800,6 +1932,11 @@
     renderMaint();
     renderCatalog();
     renderAll();
+    renderHours();
+    setInterval(renderHours, 60000);
+    bindStoreLinks();
+    bindFabScroll();
+    if (bootRoute.route === "game") renderGame(bootRoute.params && bootRoute.params.id);
     $("#custName").value = state.name || "";
     bind();
 
@@ -1823,7 +1960,8 @@
     maint: maint, SYMPTOMS: SYMPTOMS, symptom: symptom, cleanCode: cleanCode,
     maintMessage: maintMessage, maintLink: maintLink, renderMaint: renderMaint,
     missingMessage: missingMessage, missingLink: missingLink, renderMissing: renderMissing,
-    pkgSuggestion: pkgSuggestion, renderSuggest: renderSuggest
+    pkgSuggestion: pkgSuggestion, renderSuggest: renderSuggest,
+    renderGame: renderGame, storeOpen: storeOpen, waTo: waTo, renderHours: renderHours
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
