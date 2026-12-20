@@ -1,5 +1,5 @@
 /* ===========================================================
-   ME400 PS STORE — app logic
+   ME4OO PS STORE — app logic
    - Two order modes: package (fixed price, capacity) / standalone (per-game price)
    - Cart persists in localStorage
    - Checkout builds a WhatsApp message (no payment on the site)
@@ -8,7 +8,7 @@
   "use strict";
 
   var STORE = {
-    name: "ME400 PS STORE",
+    name: "ME4OO PS STORE",
     whatsapp: "201002342554",           // 01002342554
     whatsappLocal: "01002342554",
     address: "127 مساكن مكي، ساقية مكي، الجيزة، أمام مكتب صحة الجيزة رابع، متفرع من شارع البحر الأعظم، الجيزة",
@@ -471,6 +471,8 @@
       if (on) links[j].setAttribute("aria-current", "page");
       else links[j].removeAttribute("aria-current");
     }
+    centerActiveChip();
+    syncNavEdges();
   }
   function hashFor(name, params) {
     var qs = [];
@@ -513,7 +515,11 @@
     // the sticky package bar sits right under the header, whatever its height
     function syncTop() {
       var tb = document.querySelector(".topbar");
-      if (tb) document.documentElement.style.setProperty("--topbar-h", tb.offsetHeight + "px");
+      if (!tb) return;
+      var hb = document.getElementById("hoursBar");
+      var off = 0;
+      if (hb && getComputedStyle(hb).position === "sticky") off = hb.offsetHeight;
+      document.documentElement.style.setProperty("--topbar-h", (off + tb.offsetHeight) + "px");
     }
     syncTop();
     window.addEventListener("resize", syncTop);
@@ -1896,6 +1902,72 @@
            document.body.textContent.indexOf("★★★★★") === -1;
        })());
 
+    // 7b. الموبايل: الأقسام ظاهرة كشرائح تحت الهيدر، مفيش هامبرجر
+    var navEl = document.getElementById("siteNav");
+    var navLinks = navEl ? navEl.querySelectorAll("a") : [];
+    var NEED = ["#home","#packages","#fitter","#catalog","#maintenance","#warranty","#reviews","#pickup"];
+    ok("no hamburger button anywhere", !document.getElementById("navBtn"));
+    ok("the header lists all eight sections", navLinks.length === 8 &&
+       NEED.every(function (h) { return !!navEl.querySelector('a[href="' + h + '"]'); }),
+       navLinks.length);
+    ok("every section link is a 40px tap target with a visible border", (function () {
+      for (var i = 0; i < navLinks.length; i++) {
+        var cs = getComputedStyle(navLinks[i]);
+        if (navLinks[i].getBoundingClientRect().height < 39) return false;
+        if (parseFloat(cs.borderTopWidth) < 1) return false;
+      }
+      return true;
+    })());
+    var tbEl = document.querySelector(".topbar");
+    var tbCS = getComputedStyle(tbEl);
+    ok("header sticks to the top", tbCS.position === "sticky" && tbCS.top === "0px",
+       tbCS.position + "/" + tbCS.top);
+    if (window.innerWidth < 860) {
+      var navCS = getComputedStyle(navEl);
+      var navR = navEl.getBoundingClientRect(), tbR = tbEl.getBoundingClientRect();
+      var heroEl = document.querySelector(".hero");
+      var heroR = heroEl ? heroEl.getBoundingClientRect() : null;
+      ok("mobile: the section row is in the page flow, not over the hero",
+         navCS.position === "static" &&
+         navR.top >= tbR.top - 1 && navR.bottom <= tbR.bottom + 1 &&
+         (!heroR || !heroEl.offsetParent || navR.bottom <= heroR.top + 1),
+         navCS.position + " nav=" + Math.round(navR.top) + "-" + Math.round(navR.bottom) +
+         " topbar=" + Math.round(tbR.top) + "-" + Math.round(tbR.bottom));
+      ok("mobile: the header background is solid, not see-through",
+         !/rgba\([^)]*,\s*0?\.\d+\)/.test(tbCS.backgroundColor), tbCS.backgroundColor);
+      ok("mobile: the section row scrolls sideways instead of wrapping", (function () {
+        var kids = navEl.children, tops = {};
+        for (var i = 0; i < kids.length; i++) tops[Math.round(kids[i].getBoundingClientRect().top)] = 1;
+        return Object.keys(tops).length === 1 && navCS.overflowX === "auto";
+      })(), navCS.overflowX + " tops=" + Array.prototype.map.call(navEl.children, function (k) {
+        return Math.round(k.getBoundingClientRect().top);
+      }).join(","));
+      ok("mobile: the current section is filled, the others outlined", (function () {
+        var on = navEl.querySelector("a.is-on");
+        if (!on) return false;
+        var off = null;
+        for (var i = 0; i < navLinks.length; i++) if (navLinks[i] !== on) { off = navLinks[i]; break; }
+        var onCS = getComputedStyle(on), offCS = getComputedStyle(off);
+        return onCS.backgroundImage.indexOf("gradient") !== -1 &&
+               offCS.backgroundImage === "none" &&
+               parseFloat(offCS.borderTopWidth) >= 1 &&
+               offCS.backgroundColor !== "rgba(0, 0, 0, 0)";
+      })());
+    }
+
+    // 7c. اسم المحل: ME4OO بحرف O، مفيش ME400 في أي نص
+    ok("the shop name reads ME4OO everywhere, never ME400", (function () {
+      var c = document.body.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll("script,style"), function (n) {
+        n.parentNode.removeChild(n);
+      });
+      var txt = c.textContent + " " + document.title + " " +
+        ((document.querySelector('meta[name="description"]') || {}).content || "") + " " +
+        ((document.querySelector('meta[property="og:site_name"]') || {}).content || "") + " " +
+        STORE.name;
+      return txt.indexOf("ME4OO") !== -1 && txt.indexOf("ME400") === -1;
+    })());
+
     // 8. persistence round-trip
     state.mode = "package"; state.pkg = "1tb"; state.items = ["hades"]; save();
     var raw = localStorage.getItem("me400.cart.v1");
@@ -1906,7 +1978,7 @@
     maint.symptom = ""; maint.code = ""; renderMaint();
     renderAll(); renderCatalog();
 
-    var head = "ME400 selftest  pass=" + pass + "  fail=" + fail;
+    var head = "ME4OO selftest  pass=" + pass + "  fail=" + fail;
     var pre = document.createElement("pre");
     pre.id = "selftest";
     pre.textContent = head + "\n\n" + out.join("\n");
@@ -1930,7 +2002,7 @@
       } else {
         fail++; out.push("FAIL  cover images loaded -> " + bad.length + " missing of " + imgs.length);
       }
-      var h2 = "ME400 selftest  pass=" + pass + "  fail=" + fail;
+      var h2 = "ME4OO selftest  pass=" + pass + "  fail=" + fail;
       pre.textContent = h2 + "\n\n" + out.join("\n");
       document.title = fail === 0 ? "SELFTEST-OK" : "SELFTEST-FAIL";
     }, 2600);
@@ -2041,28 +2113,33 @@
   }
 
 
-  // ---------- قائمة الموبايل: زرار واحد بدل صفين أزرار ----------
-  function bindMobileNav() {
-    var btn = document.getElementById("navBtn");
+  // ---------- شريط الأقسام على الموبايل: صف شرائح، مفيش هامبرجر ----------
+  // الصف بيدور أفقيًا، فلازم الخانة النشطة تفضل باينة في الشاشة
+  function syncNavEdges() {
     var nav = document.getElementById("siteNav");
-    var top = document.querySelector(".topbar");
-    if (!btn || !nav || !top) return;
-    function setOpen(on) {
-      top.classList.toggle("nav-open", on);
-      btn.setAttribute("aria-expanded", on ? "true" : "false");
-    }
-    btn.addEventListener("click", function () {
-      setOpen(!top.classList.contains("nav-open"));
-    });
-    nav.addEventListener("click", function (e) {
-      if (e.target && e.target.closest && e.target.closest("a")) setOpen(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" || e.key === "Esc") setOpen(false);
-    });
-    window.addEventListener("resize", function () {
-      if (window.innerWidth >= 860) setOpen(false);
-    });
+    if (!nav) return;
+    var room = nav.scrollWidth - nav.clientWidth;
+    if (room <= 2) { nav.classList.remove("more-end", "more-start"); return; }
+    var pos = Math.abs(nav.scrollLeft);
+    nav.classList.toggle("more-end", pos < room - 2);
+    nav.classList.toggle("more-start", pos > 2);
+  }
+  function bindSectionNav() {
+    var nav = document.getElementById("siteNav");
+    if (!nav) return;
+    nav.addEventListener("scroll", syncNavEdges, { passive: true });
+    window.addEventListener("resize", syncNavEdges);
+    syncNavEdges();
+  }
+  function centerActiveChip() {
+    var nav = document.getElementById("siteNav");
+    if (!nav) return;
+    var on = nav.querySelector("a.is-on");
+    if (!on || nav.scrollWidth <= nav.clientWidth + 4) return;
+    var r = on.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    if (r.left >= n.left && r.right <= n.right) return;
+    try { on.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); }
+    catch (e) { /* متصفح قديم: من غير تمركز */ }
   }
 
   // ---------- لايت بوكس: كل صورة رأي تتفتح بالحجم الكامل ----------
@@ -2138,7 +2215,7 @@
     setInterval(renderHours, 60000);
     bindStoreLinks();
     bindFabScroll();
-    bindMobileNav();
+    bindSectionNav();
     bindLightbox();
     bindFabSearch();
     if (bootRoute.route === "game") renderGame(bootRoute.params && bootRoute.params.id);

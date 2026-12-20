@@ -1,10 +1,12 @@
-# ME400 — round 2 fixes
+# ME4OO — round 2 fixes
 
 Files in this zip (unzip over the repo folder, Overwrite all):
 
 - `index.html` — copy fixes, trust block, Facebook link, reviews lightbox markup, LocalBusiness + FAQPage JSON-LD, labels/aria
 - `assets/app.css` — readability on inner routes, mobile chrome, 320/360 fixes, tap targets, warranty row, badge, reviews cards + lightbox
-- `assets/app.js` — Arabic search (aliases + normalisation), plural counts, package name, lightbox/menu/FAB behaviour
+- `assets/app.js` — Arabic search (aliases + normalisation), plural counts, package name, lightbox/section-strip/FAB behaviour
+- `assets/site.webmanifest` — app name and short name
+- `README.md` — the title line
 - `assets/games.js` — two size corrections (GTA Vice City, Call of Duty: Modern Warfare)
 - `assets/shop/shop-front.webp` (850x1280, 159 KB), `shop-front-b.webp` (850x1280, 172 KB), `shop-counter.png` (960x830), `shop-inside.png` (960x478), `shop-tv.png` (960x740) — the real shop photos (new folder)
 - `sitemap.xml`, `robots.txt` — new
@@ -33,8 +35,9 @@ Facebook page link in the footer and in the reviews intro. No Instagram, TikTok 
 - Arabic search: alias map (فيفا، بيس، كورة، باتمان، جاتا/gta، كول أوف ديوتي/كولف ديوتي، اساسن/اساسين، ريزدنت، موردور، سبايدر، نيد فور سبيد/نید), Arabic diacritic and alef/hamza/ta-marbuta normalisation, Arabic-Indic digit normalisation, Latin terms matched on word boundaries. «فيفا» returns the 12 FIFA titles, «بيس» the 17 PES titles, «كورة» the football titles, «gta» the GTA titles. Genuine misses keep the empty state.
 
 ## Layout and mobile
-- Inner routes: the backdrop is dimmed and the panels are opaque enough that the ME400 letters, the crown and the English strip no longer read behind text.
-- Mobile chrome: the two rows of nav pills became one menu button (dropdown, 40px rows) — sticky chrome is ~95px at 390 instead of 178px.
+- Inner routes: the backdrop is dimmed and the panels are opaque enough that the ME4OO letters, the crown and the English strip no longer read behind text.
+- Mobile chrome: the hamburger is gone. The eight sections are a single row of chips under the header, always visible, scrolling sideways, with the current section filled gold and the rest outlined. The header is sticky with a solid background; the hours bar scrolls away first, so what stays pinned is the logo row plus the chips (107px at 390). The row never sits over the hero because it is part of the header, in normal flow.
+- The name is written ME4OO (letter O), not ME400, everywhere it appears as text: page title, meta and Open Graph/Twitter tags, JSON-LD, header logo, footer, photo captions and alt text, WhatsApp order message, manifest, README and this file. File names, the repo and the lettering inside the photos are untouched.
 - 320/360: no horizontal scroll, cart button and badge fully visible, hours bar wraps instead of clipping.
 - WhatsApp button moved to the free corner and it hides while scrolling, while the search field is focused and while the cart or the lightbox is open; the add-to-cart button moved to the opposite corner.
 - الضمان: the two cards now fill the row.

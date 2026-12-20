@@ -1,5 +1,5 @@
 /* ===========================================================
-   ME400 PS STORE — styles
+   ME4OO PS STORE — styles
    Dark "console" theme, RTL, mobile-first.
    No external fonts or images: fast on 3G and works offline.
    =========================================================== */
@@ -838,7 +838,7 @@ section[id],article[id]{scroll-margin-top:104px}
       mask-image:linear-gradient(to left,#000 calc(100% - 20px),transparent)}
 
 /* ===========================================================
-   ME400 — HERO REDESIGN ONLY (electric blue + gold gaming look)
+   ME4OO — HERO REDESIGN ONLY (electric blue + gold gaming look)
    Scope: the first screen (hero) and the header edge that meets it.
    Everything below the hero keeps the existing theme and layout.
    Artwork is original SVG: no PlayStation logo, no game covers.
@@ -1305,7 +1305,7 @@ body{font-size:17px;line-height:1.85}
 .topnav a,.mnav a{transition:background .2s ease,color .2s ease}
 
 /* ===========================================================
-   ME400 — package picker bar (v21)
+   ME4OO — package picker bar (v21)
    الباقة اللي اختارها بتمشي معاه جوه الألعاب: الاسم والسعر،
    قد إيه اتملت، والخطوة اللي بعدها للسلة.
    =========================================================== */
@@ -1891,4 +1891,81 @@ body.lb-on{overflow:hidden}
 @media (max-width:699px){
   .shop-strip figure:last-child:nth-child(odd){grid-column:1 / -1}
   .shop-strip figure:last-child:nth-child(odd) img{aspect-ratio:16/10}
+}
+
+/* ===========================================================
+   14. الموبايل: الأقسام ظاهرة تحت الهيدر بدل زرار الهامبرجر
+   صف شرائح بيدور أفقيًا، في مساره الطبيعي، مش فوق صورة الهيرو.
+   =========================================================== */
+.nav-btn{display:none !important}
+
+@media (max-width:859px){
+  /* الهيدر ثابت وخلفيته مصمتة: مفيش شفافية فوق المحتوى */
+  .topbar{
+    position:sticky;top:0;
+    background:#07050f;
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+    box-shadow:0 12px 28px -20px #000;
+  }
+  .hoursbar{position:static}
+  .topbar-in{height:56px}
+
+  /* صف الأقسام */
+  .topbar .mnav{
+    display:flex;flex-wrap:nowrap;justify-content:flex-start;
+    position:static;inset:auto;
+    grid-template-columns:none;
+    gap:8px;margin:0;padding:0 12px 10px;
+    background:none;border:0;box-shadow:none;max-height:none;
+    overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:none;mask-image:none;
+    scroll-padding-inline:12px;
+  }
+  .mnav::-webkit-scrollbar{display:none}
+  /* حافة بتخف: باين إن فيه أقسام كمان على الناحية التانية */
+  .mnav.more-end{
+    -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);
+    mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);
+  }
+  .mnav.more-start{
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);
+    mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);
+  }
+  .mnav.more-start.more-end{
+    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+    mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+  }
+  .mnav a{
+    display:inline-flex;align-items:center;justify-content:center;
+    flex:0 0 auto;
+    min-height:40px;padding:0 14px;
+    font-size:13px;font-weight:800;line-height:1;
+    color:#cfd8ee;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(150,170,255,.34);
+    border-radius:999px;
+    white-space:nowrap;
+    transition:background .18s ease,color .18s ease,border-color .18s ease,transform .12s ease;
+  }
+  .mnav a:hover{color:#fff;background:rgba(96,165,250,.20);border-color:rgba(150,170,255,.5)}
+  .mnav a:active{transform:scale(.97)}
+  .mnav a.is-on{
+    color:#1a1204;
+    background:linear-gradient(150deg,#ffe7a8,#f2c257 52%,#c98c1c);
+    border-color:rgba(255,235,180,.92);
+    box-shadow:0 10px 22px -12px rgba(242,194,87,.85);
+  }
+  .mnav a.is-on:hover{
+    color:#1a1204;
+    background:linear-gradient(150deg,#ffe7a8,#f2c257 52%,#c98c1c);
+    border-color:rgba(255,235,180,.92);
+  }
+  section[id],article[id]{scroll-margin-top:120px}
+}
+
+/* الديسكتوب: شريط المواعيد بيفضل ثابت فوق الهيدر زي ما كان */
+@media (min-width:860px){
+  .hoursbar{position:sticky;top:0;z-index:41}
+  .topbar{top:40px}
 }

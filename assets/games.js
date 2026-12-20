@@ -1,4 +1,4 @@
-/* ME400 PS STORE - بيانات الألعاب
+/* ME4OO PS STORE - بيانات الألعاب
    الكتالوج مبني من صفحات ألعاب PS4 الرسمية على PlayStation Store.
    كل لعبة: id / name / genre / g (شكل احتياطي) / size (null = قيد التأكيد) / img / src / pop.
    الأغلفة: assets/covers/<id>.jpg — 480x270 JPEG.
