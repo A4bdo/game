@@ -39,11 +39,79 @@
   /* ---------- helpers ---------- */
   // أسماء قديمة للاختبارات والروابط القديمة -> أسماء القائمة الحالية
   var ALIAS = {"ac-origins": "assassin-s-creed-origins", "nfs-heat": "need-for-speed-heat", "dirt-rally-2": "dirt-rally-2-0", "cod-mw": "call-of-duty-modern-warfare", "cod-cw": "call-of-duty-black-ops-cold-war", "ac-odyssey": "assassin-s-creed-odyssey", "tlou-2": "the-last-of-us-part-ii", "rdr2": "red-dead-redemption-2", "evil-within-2": "the-evil-within-2", "lost-legacy": "uncharted-the-lost-legacy", "horizon-fw": "horizon-forbidden-west", "crash-trilogy": "crash-bandicoot-n-sane-trilogy", "spyro-trilogy": "spyro-reignited-trilogy", "nfs-payback": "need-for-speed-payback", "soulcalibur-6": "soulcalibur", "kof-14": "the-king-of-fighters-xiv", "cod-wwii": "call-of-duty-wwii", "bf4": "battlefield-4", "ac-syndicate": "assassin-s-creed-syndicate", "watchdogs-2": "watch-dogs-2", "detroit": "detroit-become-human", "kh3": "kingdom-hearts-iii", "evil-within": "the-evil-within"};
-  function game(id) {
-    id = ALIAS[id] || id;
-    for (var i = 0; i < window.ME400_GAMES.length; i++) {
-      if (window.ME400_GAMES[i].id === id) return window.ME400_GAMES[i];
+  // فهرس أسماء تلقائي: أي شكل من اسم اللعبة أو الـid يوصّل لنفس اللعبة، فالروابط القديمة ماتتوهش
+  var ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12 };
+  var IDX = null;
+  function foldTxt(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return s.toLowerCase()
+      .replace(/&/g, " and ")
+      .replace(/['\u2019`\u00b4]/g, "")
+      .replace(/[^0-9a-z\u0600-\u06ff]+/g, " ")
+      .trim();
+  }
+  function slugTxt(s) { return foldTxt(s).replace(/ /g, "-"); }
+  function asDigits(slug) {
+    return slug.split("-").map(function (t) { return ROMAN[t] ? String(ROMAN[t]) : t; }).join("-");
+  }
+  function squash(s) { return s.replace(/-/g, ""); }
+  function buildIndex() {
+    if (IDX) return IDX;
+    var main = [], extra = [];
+    function put(list, key, id) { if (key && key.length > 1) list.push([key, id]); }
+    (window.ME400_GAMES || []).forEach(function (g) {
+      var sid = slugTxt(g.id), nam = slugTxt(g.name);
+      [sid, nam, asDigits(sid), asDigits(nam)].forEach(function (k) {
+        put(main, k, g.id);
+        put(main, squash(k), g.id);
+      });
+      // اختصار الاسم: Grand Theft Auto V -> gtav، وبالأرقام -> gta5
+      var w = foldTxt(g.name).split(" ").filter(Boolean);
+      if (w.length > 1) {
+        put(extra, w.map(function (x) { return x.charAt(0); }).join(""), g.id);
+        put(extra, w.slice(0, -1).map(function (x) { return x.charAt(0); }).join(""), g.id);
+        put(extra, squash(asDigits(w.map(function (x) { return x.charAt(0); }).join("-"))), g.id);
+      }
+      // الاسم من غير أول كلمة أو كلمتين (بادئة الناشر): marvel-s-spider-man -> spider-man
+      var t = sid.split("-");
+      for (var k = 1; k <= 2 && k < t.length; k++) {
+        var rest = t.slice(k).join("-");
+        if (rest.length >= 4) { put(extra, rest, g.id); put(extra, squash(rest), g.id); }
+      }
+    });
+    // لو أكتر من لعبة طلعت نفس الاختصار، الأقرب هو الشائعة والأقصر اسمًا
+    var rank = {};
+    (window.ME400_GAMES || []).forEach(function (g) {
+      rank[g.id] = [g.pop ? 0 : 1, foldTxt(g.name).split(" ").length, String(g.id).length];
+    });
+    function better(a, b) {
+      var ra = rank[a] || [9, 99, 999], rb = rank[b] || [9, 99, 999];
+      for (var i = 0; i < 3; i++) if (ra[i] !== rb[i]) return ra[i] < rb[i];
+      return false;
     }
+    var map = {};
+    function commit(list, override) {
+      list.forEach(function (p) {
+        var k = p[0], id = p[1];
+        if (map[k] === undefined) { map[k] = id; return; }
+        if (!override || map[k] === id) return;
+        if (better(id, map[k])) map[k] = id;
+      });
+    }
+    commit(main, false); commit(extra, true);
+    Object.keys(ALIAS).forEach(function (k) { map[k] = ALIAS[k]; });
+    IDX = map;
+    return IDX;
+  }
+  function game(id) {
+    var raw = String(id == null ? "" : id), i;
+    var list = window.ME400_GAMES || [];
+    for (i = 0; i < list.length; i++) if (list[i].id === raw) return list[i];
+    var key = slugTxt(raw);
+    var hit = ALIAS[raw] || ALIAS[key];
+    if (!hit) { buildIndex(); hit = IDX[key] || IDX[squash(key)]; }
+    if (hit) for (i = 0; i < list.length; i++) if (list[i].id === hit) return list[i];
     return null;
   }
   function knownSize(g) {
@@ -154,7 +222,7 @@
     });
   })();
   function viewsOf(g) { var v = VIEWS[g.id]; return typeof v === "number" ? v : 0; }
-  var view = { q: "", genre: ALL, page: 1 };
+  var view = { q: "", genre: ALL, page: 1, note: "" };
 
   function genres() {
     var counts = {};
@@ -385,6 +453,8 @@
   }
   function renderCatalog() {
     var grid = $("#grid");
+    var noteEl = document.getElementById("catNote");
+    if (noteEl) { noteEl.hidden = !view.note; noteEl.textContent = view.note || ""; }
     var feat = document.getElementById("feat");
     if (feat) feat.hidden = !!(view.q.trim() || view.genre !== ALL);
     var list = catalogList();
@@ -499,6 +569,7 @@
     catch (e) { /* file:// */ }
   }
   function goRoute(name, params) {
+    view.note = "";   // ملاحظة البحث بتاعة اللينك القديم ماتفضلش معلّقة بعد التنقّل
     setHash(name, params);
     showRoute(name);
     window.scrollTo(0, 0);
@@ -1196,6 +1267,7 @@
       searchTimer = setTimeout(function () {
         view.q = v;
         view.page = 1;
+        view.note = "";
         renderCatalog();
       }, 90);
     });
@@ -2063,14 +2135,50 @@
   }
 
   /* ---------- صفحة اللعبة ---------- */
+  // اسم قديم في لينك قديم: نثبت الاسم الصح في العنوان بدل ما الرابط يفضل غلط
+  function canonicalGameHash(g) {
+    var want = hashFor("game", { id: g.id });
+    if (want === location.hash) return;
+    try { history.replaceState(null, "", want); }
+    catch (e) { /* file:// */ }
+  }
+  // مفيش لعبة بالاسم ده: مفيش صفحة فاضية، بنوديه على القايمة بالبحث
+  function gameFallback(id) {
+    var raw = String(id == null ? "" : id).replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+    var box = document.getElementById("gameWrap");
+    if (box) box.innerHTML = "";
+    view.genre = ALL;
+    view.page = 1;
+    view.q = raw;
+    showRoute("catalog");
+    try { history.replaceState(null, "", hashFor("catalog", null)); }
+    catch (e) { location.hash = "#catalog"; }
+    var s = document.getElementById("search");
+    if (s) s.value = raw;
+    renderChips();
+    view.note = "";
+    renderCatalog();
+    if (!view.list || !view.list.length) {
+      view.q = "";
+      if (s) s.value = "";
+      view.note = "مفيش لعبة بالاسم ده عندنا. دي كل الألعاب اللي عندنا.";
+    } else {
+      view.note = "مفيش لعبة بالاسم ده بالظبط. دي أقرب حاجة عندنا.";
+    }
+    renderCatalog();
+    var grid = document.getElementById("grid");
+    if (grid) {
+      var y = grid.getBoundingClientRect().top + window.scrollY - 96;
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, Math.max(0, y));
+    }
+  }
   function renderGame(id) {
     var box = document.getElementById("gameWrap");
     if (!box) return;
     var g = game(id || "");
-    if (!g) {
-      box.innerHTML = '<p class="game-missing">اللعبة دي مش موجودة عندنا. <a href="#catalog">ارجع لقايمة الألعاب</a></p>';
-      return;
-    }
+    if (!g) { gameFallback(id); return; }
+    if (g.id !== id) canonicalGameHash(g);
     var inCart = state.items.indexOf(g.id) !== -1;
     var pkg = STORE.packages[state.pkg];
     var price = state.mode === "package"
