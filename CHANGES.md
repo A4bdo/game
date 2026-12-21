@@ -1,4 +1,4 @@
-# ME4OO — round 2 fixes
+# ME4OO — round 3 fixes (QA pass)
 
 Files in this zip (unzip over the repo folder, Overwrite all):
 
@@ -57,3 +57,45 @@ Facebook page link in the footer and in the reviews intro. No Instagram, TikTok 
 - LocalBusiness JSON-LD (name, address, phone, 12:00–23:59 daily, sameAs Facebook) and FAQPage JSON-LD for the seven FAQ entries. No rating aggregate, no geo (the address cannot be geocoded reliably without a map link).
 - `#custName`, `#unknownOk`, `#fitPop` carry aria-labels.
 - Reviews page: all fifteen images keep `loading="lazy"` with `width`/`height`; the PNGs are untouched.
+
+## Round 3 — the QA defects and the conversion polish
+
+Defects
+1. Every section now sits on an opaque dark base, so the owner's banner never reads through content: the catalog line, the pager, the cards and the shop photo all sit on solid ground.
+2. Phone toast moved up to 110px from the bottom, so it never covers the WhatsApp send button in the cart.
+3. Packages page order is heading → price cards → «قبل ما تكلّمنا», and the first price is on screen at 390 without scrolling.
+4. The catalog explainer now describes what the cards actually show: «واللي مكتوب جنبه «تقديري» بنأكده قبل التجهيز».
+5. «اختار الباقة دي» is purple like every other primary action; the only green button in the packages is the WhatsApp one.
+
+Conversion
+6. The shop photo and the three-review strip moved to just under the opening screen on الرئيسية, reused as they were.
+7. Catalog cards carry one short price line («50ج للعبة»); the full 50/35 explainer stays in the strip above the catalog.
+8. The fifteen review images are served as WebP (624 KB total instead of 2.7 MB); the PNGs stay on disk and the full-size view still opens the original PNG. All fifteen cards stay, no collapse.
+9. Numbered pagination is one even row of equal 44px buttons.
+
+Polish
+10. No text under 12px anywhere.
+11. The «مفتوح دلوقتي» bar sticks with the header; in-page jumps clear the whole sticky stack.
+12. The floating WhatsApp button never covers the last line: the clearance lives inside the footer.
+13. Footer links, the cart close button and the cart type buttons are 44px tall.
+14. The header logo is letter-spaced so ME4OO cannot read as ME400.
+15. Phones get a 400px storefront image (46 KB) instead of the 143 KB one.
+16. The stale «Private review build, not published» note is gone.
+
+## Reviews section, last two owner edits
+- The `rev-fine` paragraph («الصور من محادثات العملاء…») is gone, element and CSS rule.
+- The reviews CTA label is now «تواصل مع ME4OO PS STORE» (same element, same id, same wa.me link, same green styling, «شوف الباقات» still beside it).
+
+## الرئيسية, one page shorter
+- The games catalog has its own page now («الألعاب»). الرئيسية keeps the hero, the shop photo with the three-review strip, the packages and «قبل ما تكلّمنا», and ends there.
+- Nothing was deleted: the catalog, its search box, its genre chips, the «الأكثر طلباً» and «وصل حديثاً» rails and its pager all live on the الألعاب page.
+- On desktop the «تعديل الجهاز لوحده» card runs the full width under the two packages instead of leaving a hole beside it.
+- The package buttons were being relabelled on the WhatsApp button of «تعديل الجهاز لوحده»; only the two package cards take the package label now.
+
+## Language pass
+- Every visible string was read and 32 were rewritten in the shop-owner register: the meta/OG/JSON-LD text, the FAQ answers (page and JSON-LD kept identical), the hero, the packages, ظبّطلي الهارد, الصيانة, الضمان, السلة and three strings app.js writes at runtime.
+- The full before/after list is in me400-copy-changes.md.
+
+## Second wording pass (his rule, applied site-wide)
+- 26 strings rewritten: no «بس» at the end of a sentence (it becomes «فقط» where it means "only"), no clipped imperatives, no street filler, no فصحى left.
+- The full before/after list, page by page, is in me400-copy-changes-round6.md, with the four judgment calls listed at the end.

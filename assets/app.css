@@ -93,7 +93,7 @@ s{color:var(--muted-2)}
 .brand-mark span{opacity:.65;font-weight:700}
 .brand-txt{display:flex;flex-direction:column;line-height:1.25}
 .brand-txt strong{font-size:14px;letter-spacing:.2px}
-.brand-txt small{font-size:11px;color:var(--muted-2);font-weight:500}
+.brand-txt small{font-size:12px;color:var(--muted-2);font-weight:500}
 
 .topnav{display:none;gap:4px;margin-inline-start:auto}
 .topnav a{
@@ -179,7 +179,7 @@ s{color:var(--muted-2)}
 }
 .art-mini span{font-size:12px;color:var(--muted);font-weight:600}
 .art-mini strong{font-size:22px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-.art-mini i{display:block;font-style:normal;font-size:11px;color:var(--muted-2);font-weight:600}
+.art-mini i{display:block;font-style:normal;font-size:12px;color:var(--muted-2);font-weight:600}
 
 /* ---------- Buttons ---------- */
 .btn{
@@ -245,7 +245,7 @@ s{color:var(--muted-2)}
 .pkg-badge{
   position:absolute;inset-inline-end:16px;top:-11px;
   background:linear-gradient(140deg,var(--violet),var(--magenta));color:#1a0b2e;
-  font-size:11.5px;font-weight:800;padding:3px 11px;border-radius:999px;
+  font-size:12px;font-weight:800;padding:3px 11px;border-radius:999px;
 }
 .pkg h3{margin:0 0 4px;font-size:19px;font-weight:800}
 .pkg-price{margin:0;font-size:15px;color:var(--muted)}
@@ -365,7 +365,7 @@ s{color:var(--muted-2)}
   background:linear-gradient(180deg,rgba(6,3,12,.55) 0%,rgba(6,3,12,0) 34%,rgba(6,3,12,.12) 62%,rgba(6,3,12,.78) 100%);
 }
 .thumb .tag{
-  position:absolute;z-index:2;font-size:9.5px;font-weight:800;line-height:1;
+  position:absolute;z-index:2;font-size:12px;font-weight:800;line-height:1;
   padding:2px 4px;border-radius:999px;backdrop-filter:blur(3px);
   color:#fff;background:rgba(10,5,18,.55);border:1px solid rgba(255,255,255,.22);
   white-space:nowrap;
@@ -383,7 +383,7 @@ s{color:var(--muted-2)}
   .tag-top{flex-wrap:nowrap}
   .tag-genre{min-width:0;overflow:hidden;text-overflow:ellipsis}
 }
-.tag-plat{letter-spacing:.6px;font-size:9.5px;color:rgba(255,255,255,.82)}
+.tag-plat{letter-spacing:.6px;font-size:12px;color:rgba(255,255,255,.82)}
 .tag-size{
   inset-block-end:8px;inset-inline-start:8px;
   background:rgba(255,255,255,.94);color:#120b1f;border-color:transparent;
@@ -432,11 +432,11 @@ s{color:var(--muted-2)}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .ladder{display:flex;flex-direction:column;gap:3px;margin-top:auto}
-.lad{font-size:11.5px;font-weight:600;color:var(--muted);display:flex;align-items:baseline;gap:5px}
+.lad{font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:baseline;gap:5px}
 .lad b{font-size:14px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums}
 .lad-many b{color:var(--cyan)}
 @media (max-width:420px){
-  .lad{font-size:10.5px}
+  .lad{font-size:12px}
   .lad b{font-size:12.5px}
 }
 
@@ -504,12 +504,12 @@ s{color:var(--muted-2)}
   padding:9px 11px;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:12px;
 }
 .cart-mode b{color:var(--txt)}
-.cart-mode .cm-label{font-size:11.5px;font-weight:700;color:var(--muted-2)}
+.cart-mode .cm-label{font-size:12px;font-weight:700;color:var(--muted-2)}
 .mode-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .mode-switch button{
   min-height:34px;padding:6px 4px;border-radius:9px;cursor:pointer;
   background:rgba(255,255,255,.05);border:1px solid var(--line-2);
-  color:var(--txt);font-family:inherit;font-size:11.5px;font-weight:800;line-height:1.3;
+  color:var(--txt);font-family:inherit;font-size:12px;font-weight:800;line-height:1.3;
   transition:background .15s ease,border-color .15s ease;
 }
 .mode-switch button:hover{background:var(--surface-2)}
@@ -569,7 +569,7 @@ s{color:var(--muted-2)}
   font-size:12.5px;font-weight:700;margin:0;
   white-space:normal;overflow-wrap:anywhere;line-height:1.45;
 }
-.ci-sub{font-size:11.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+.ci-sub{font-size:12px;color:var(--muted-2);font-variant-numeric:tabular-nums}
 .ci-rm{
   background:none;border:1px solid var(--line);color:var(--muted-2);
   width:26px;height:26px;border-radius:8px;cursor:pointer;font-size:12px;flex:0 0 auto;
@@ -595,8 +595,8 @@ s{color:var(--muted-2)}
 .total-big{font-size:15px;color:var(--txt);font-weight:700;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .total-big strong{font-size:21px;font-weight:800}
 .save{color:#8ef0b6 !important}
-.total-note{margin:6px 0 0;font-size:11.5px;color:var(--muted-2)}
-.cart-fine{margin:9px 0 0;font-size:11px;color:var(--muted-2);text-align:center}
+.total-note{margin:6px 0 0;font-size:12px;color:var(--muted-2)}
+.cart-fine{margin:9px 0 0;font-size:12px;color:var(--muted-2);text-align:center}
 
 /* ---------- Toast ---------- */
 .toast{
@@ -685,7 +685,7 @@ s{color:var(--muted-2)}
 }
 .reviewfoot{
   margin-top:10px;padding-top:12px;border-top:1px solid var(--line);
-  font-size:11.5px;line-height:1.7;color:var(--muted-2);max-width:70ch;
+  font-size:12px;line-height:1.7;color:var(--muted-2);max-width:70ch;
 }
 .pkg-note{
   margin:10px 0 16px;font-size:13px;line-height:1.8;color:var(--muted);
@@ -704,8 +704,8 @@ s{color:var(--muted-2)}
 /* ===== expanded catalog: unknown size + popular tags ===== */
 .tag-pop{
   background:rgba(250,204,21,.16);color:#fde68a;border:1px solid rgba(250,204,21,.45);
-  font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px}
-.tag-size.tag-unknown{background:rgba(148,163,184,.18);color:#cbd5e1;border-color:rgba(148,163,184,.45);font-size:11px}
+  font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px}
+.tag-size.tag-unknown{background:rgba(148,163,184,.18);color:#cbd5e1;border-color:rgba(148,163,184,.45);font-size:12px}
 .chip-all{font-weight:800}
 
 /* ===== ظبّطلي الهارد ===== */
@@ -752,7 +752,7 @@ s{color:var(--muted-2)}
 }
 .miss-title{margin:0 0 4px;font-size:14.5px;font-weight:800;color:var(--txt)}
 .miss-txt{margin:0 0 12px;font-size:12.5px;line-height:1.7;color:var(--muted)}
-.miss-fine{margin:9px 0 0;font-size:11px;line-height:1.6;color:var(--muted-2)}
+.miss-fine{margin:9px 0 0;font-size:12px;line-height:1.6;color:var(--muted-2)}
 
 /* ===== صيانة سوفت وير PS4 ===== */
 .maint-head{max-width:72ch}
@@ -918,7 +918,7 @@ section[id],article[id]{scroll-margin-top:104px}
   font-weight:800;font-size:14.5px;color:#fff;
 }
 .hero-plate svg{width:26px;height:26px;flex:0 0 auto}
-.hero-plate span{color:#ffe6ab;font-size:11.5px;font-weight:700;display:block;line-height:1.35}
+.hero-plate span{color:#ffe6ab;font-size:12px;font-weight:700;display:block;line-height:1.35}
 .hero-plate b{display:block;font-size:15px;color:#fff;letter-spacing:.5px;font-variant-numeric:tabular-nums}
 
 /* ---------- hero visual: original console + controller scene ---------- */
@@ -941,7 +941,7 @@ section[id],article[id]{scroll-margin-top:104px}
 .art-console{display:block;width:100%;height:auto;position:relative;z-index:1}
 .art-chip{
   position:absolute;z-index:2;inset-block-start:12px;inset-inline-start:12px;
-  font-size:11px;font-weight:800;
+  font-size:12px;font-weight:800;
   color:#1a1204;background:linear-gradient(150deg,#ffe7a8,#e9b23c);
   padding:4px 10px;border-radius:999px;
   box-shadow:0 10px 20px -12px rgba(246,207,106,.95);
@@ -1075,9 +1075,9 @@ body::after{
   padding:7px 13px;border-radius:14px;text-align:center;
   background:rgba(124,77,255,.12);border:1px solid rgba(160,130,255,.24);
 }
-.offer-mini span{display:block;font-size:11px;font-weight:700;color:#a9b8da}
+.offer-mini span{display:block;font-size:12px;font-weight:700;color:#a9b8da}
 .offer-mini strong{display:block;font-size:17px;font-weight:800;color:#f6cf6a;font-variant-numeric:tabular-nums}
-.offer-mini i{font-style:normal;font-size:10px;color:#8d97b4;margin-inline-start:2px}
+.offer-mini i{font-style:normal;font-size:12px;color:#8d97b4;margin-inline-start:2px}
 
 @media (max-width:859px){
   .hero-art{order:-1;margin:0 0 4px}
@@ -1096,7 +1096,7 @@ body::after{
    APPROVED PRIVATE TRIAL THEME
    Abdo's purple banner as the page backdrop, his supplied
    device+stage photo in the opening screen, and local contrast
-   plates under text only. Private review build, not published.
+   plates under text only.
    =========================================================== */
 body::before{
   background:#07030d url("backdrop.jpg") no-repeat center center !important;
@@ -1322,7 +1322,7 @@ body{font-size:17px;line-height:1.85}
 }
 .pkgbar[hidden]{display:none}
 .pkgbar-main{min-width:0}
-.pkgbar-kicker{margin:0;font-size:11.5px;font-weight:800;color:#e9d5ff}
+.pkgbar-kicker{margin:0;font-size:12px;font-weight:800;color:#e9d5ff}
 .pkgbar-title{margin:3px 0 0;font-size:15px;font-weight:800;color:#fff;
   display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
 .pkgbar-title strong{font-size:15px;font-weight:800;color:#f6d98a;font-variant-numeric:tabular-nums}
@@ -1353,11 +1353,11 @@ body{font-size:17px;line-height:1.85}
   .pkgbar-meter{grid-area:meter;align-self:center}
   .pkgbar-actions{grid-area:actions;flex-direction:column;align-items:stretch;gap:3px;min-width:128px}
   .pkgbar-line{display:none}
-  .pkgbar-kicker{font-size:11px;margin:0;flex:1 0 100%}
+  .pkgbar-kicker{font-size:12px;margin:0;flex:1 0 100%}
   .pkgbar-title{font-size:14px;margin:0}
   .pkgbar-title strong{font-size:14px}
   .pkgbar-go{min-height:36px;padding:7px 10px;font-size:13px}
-  .pkgbar-change{text-align:center;font-size:11.5px}
+  .pkgbar-change{text-align:center;font-size:12px}
 }
 @media (min-width:860px){
   .pkgbar{grid-template-columns:minmax(0,1fr) minmax(180px,240px) auto;align-items:center;gap:18px}
@@ -1430,7 +1430,7 @@ body{font-size:17px;line-height:1.85}
 .hours-time{color:#9fb0c9;font-weight:600}
 .hours-wa{color:#7dd3fc;text-decoration:none;font-weight:800;border-bottom:1px solid rgba(125,211,252,.45);white-space:nowrap}
 .hours-wa:hover{color:#bae6fd}
-@media (max-width:420px){.hoursbar-in{font-size:11.5px;padding:5px 10px}.hours-time{font-size:11px}}
+@media (max-width:420px){.hoursbar-in{font-size:12px;padding:5px 10px}.hours-time{font-size:12px}}
 
 .card{background:rgba(11,8,20,.95)}
 .footer{background:rgba(8,6,14,.96)}
@@ -1443,8 +1443,8 @@ body{font-size:17px;line-height:1.85}
 .card-hit:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
 
 .card-title{word-break:keep-all;overflow-wrap:break-word;hyphens:none;font-size:14.5px;line-height:1.45;min-height:2.9em}
-.tag{font-size:11.5px}
-.tag-size{font-size:11.5px}
+.tag{font-size:12px}
+.tag-size{font-size:12px}
 .lad{font-size:13.5px}
 .price-line{font-size:14px}
 .pager-meta{font-size:13.5px}
@@ -1464,7 +1464,7 @@ body{font-size:17px;line-height:1.85}
 
 .btn[disabled],.btn:disabled{opacity:.5;filter:grayscale(.85);cursor:not-allowed;box-shadow:none;background:#2a2740 !important;border-color:rgba(255,255,255,.14) !important;color:#9a97b0 !important}
 
-.chip-price{display:inline-block;margin-inline-start:6px;font-size:11.5px;font-weight:800;color:#f7d774}
+.chip-price{display:inline-block;margin-inline-start:6px;font-size:12px;font-weight:800;color:#f7d774}
 .chip[aria-pressed="true"] .chip-price{color:#0d0a18;background:#f7d774;border-radius:999px;padding:1px 7px}
 
 .hours-card{margin:12px 0;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(10,8,18,.9)}
@@ -1513,6 +1513,24 @@ body{font-size:17px;line-height:1.85}
 .pkg-mod .pkg-price strong{color:#7dd3fc}
 .pkg-mod-fine{margin:0 0 12px;font-size:12.5px;line-height:1.7;color:#9aa3b8}
 
+/* on the two-package grid the standalone card reads as one full-width strip
+   instead of leaving a hole beside it */
+.pkg-mod-act{display:contents}
+@media (min-width:560px){
+  .pkgs .pkg-mod{
+    grid-column:1/-1;display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:28px;row-gap:10px;align-items:start;
+  }
+  .pkg-mod header{grid-column:1;grid-row:1}
+  .pkg-mod ul{grid-column:1;grid-row:2}
+  .pkg-mod-act{
+    grid-column:2;grid-row:1/3;display:flex;flex-direction:column;
+    justify-content:center;gap:12px;
+  }
+  .pkg-mod .pkg-mod-fine{margin:0}
+}
+
 /* صفحة اللعبة: بانل معتم عشان الخلفية متعديش من ورا النص */
 #game .wrap{background:rgba(10,8,18,.92);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:16px}
 @media (max-width:899px){#game{padding-bottom:96px}}
@@ -1531,8 +1549,8 @@ body{font-size:17px;line-height:1.85}
 .empty .miss-box{background:rgba(9,7,16,.96)}
 
 /* التاجات الصغيرة 11 بكسل على الأقل */
-.tag,.tag-genre,.tag-pop,.tag-plat,.tag-size,.card .tag{font-size:11px !important}
-@media (min-width:900px){.tag,.tag-genre,.tag-pop,.tag-plat,.tag-size,.card .tag{font-size:11.5px !important}}
+.tag,.tag-genre,.tag-pop,.tag-plat,.tag-size,.card .tag{font-size:12px !important}
+@media (min-width:900px){.tag,.tag-genre,.tag-pop,.tag-plat,.tag-size,.card .tag{font-size:12px !important}}
 
 /* صف الفلاتر بيلف على سطرين على الموبايل بدل ما يتقطع */
 @media (max-width:640px){
@@ -1587,7 +1605,6 @@ body{font-size:17px;line-height:1.85}
 .rev-card{margin:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
   background-color:rgba(13,10,24,.96);box-shadow:var(--shadow)}
 .rev-card img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#0a1626}
-.rev-fine{margin:14px 0 0;font-size:12.5px;color:var(--muted-2)}
 .rev-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .rev-cta .btn{flex:1 1 200px;text-align:center}
 
@@ -1662,7 +1679,7 @@ body[data-route="pickup"]::after{
   position:relative;inset:auto;align-self:flex-start;
   display:inline-flex;align-items:center;gap:5px;max-width:100%;
   margin:0 0 2px;padding:3px 11px;border-radius:999px;
-  font-size:11.5px;font-weight:800;line-height:1.6;
+  font-size:12px;font-weight:800;line-height:1.6;
 }
 .pkg header{display:flex;flex-direction:column;gap:2px}
 .pkg-cap{margin:0;font-size:13px;font-weight:700;color:#c9b3ff;letter-spacing:.2px}
@@ -1719,8 +1736,8 @@ body[data-route="pickup"]::after{
   .topbar-in{gap:8px}
   .cart-btn{padding:7px 9px;font-size:12.5px}
   .cart-btn-txt{font-size:12.5px}
-  .hoursbar-in{font-size:11px;gap:6px}
-  .hours-time{font-size:10.5px}
+  .hoursbar-in{font-size:12px;gap:6px}
+  .hours-time{font-size:12px}
   .offer-price{font-size:26px}
 }
 @media (max-width:339px){
@@ -1752,7 +1769,7 @@ body.lb-on .wa-fab{display:none}
 }
 @media (max-width:699px){
   #reviews .wrap{padding-inline:0}
-  #reviews .rev-head,#reviews .rev-fine,#reviews .rev-cta{margin-inline:14px}
+  #reviews .rev-head,#reviews .rev-cta{margin-inline:14px}
   .rev-grid{gap:10px}
   .rev-card{border-radius:0;border-inline:0;border-bottom-width:1px}
   .rev-card img{aspect-ratio:auto}
@@ -1794,7 +1811,7 @@ body.lb-on{overflow:hidden}
 @media (max-width:859px){
   .lb-img{border-radius:8px}
   .lb-close{top:10px;inset-inline-end:10px}
-  .lb-hint{font-size:11.5px;bottom:8px}
+  .lb-hint{font-size:12px;bottom:8px}
 }
 
 /* ---------- 9. hours bar: one line that shrinks instead of pushing the page ---------- */
@@ -1852,7 +1869,7 @@ body.lb-on{overflow:hidden}
 .rev-card::after{inset-inline-end:auto;inset-inline-start:8px}
 @media (max-width:360px){
   .hoursbar-in{flex-wrap:wrap;justify-content:center;row-gap:1px;min-height:0;padding-block:3px}
-  .hours-time{order:3;flex:1 1 100%;text-align:center;font-size:10.5px}
+  .hours-time{order:3;flex:1 1 100%;text-align:center;font-size:12px}
 }
 @media (max-width:339px){
   /* السلة تفضل بكلمة واضحة، والبراند النصي هو اللي بيتشال */
@@ -1879,7 +1896,7 @@ body.lb-on{overflow:hidden}
 .shop-strip:hover img{border-color:rgba(192,132,252,.5)}
 @media (max-width:400px){
   .shop-strip{gap:8px}
-  .shop-strip figcaption{font-size:11.5px}
+  .shop-strip figcaption{font-size:12px}
 }
 .shop-strip{padding:10px;border-radius:18px;background:rgba(11,8,20,.97);border:1px solid var(--line)}
 .shop-strip figcaption{color:#e2d9f2}
@@ -2013,3 +2030,65 @@ body.lb-on{overflow:hidden}
 /* ---------- 18. الفقرة تحت عنوان الآراء: سطر واحد على الديسكتوب ---------- */
 .rev-head .sub{max-width:none;margin:6px 0 0}
 .rev-head .rev-count{margin-top:4px}
+
+/* ===========================================================
+   ROUND 3 — QA defects + conversion polish
+   (appended last: everything here wins over the earlier layers)
+   =========================================================== */
+
+/* ---------- 1. every section sits on an opaque dark base ----------
+   The owner's banner stays the page backdrop, but content never
+   reads through it: the catalog line, the pager and the shop
+   photo all sit on solid ground now. */
+main > .section{background:linear-gradient(180deg,#05060f 0%,#04050c 100%)}
+
+/* ---------- 2. phone toast clears the WhatsApp send button ---------- */
+@media (max-width:699px){
+  .toast{bottom:110px}
+}
+
+/* ---------- 3. packages page: the three cards come before the notes ---------- */
+.pkg-preface{margin-top:20px}
+.pkg-preface .preface{margin-bottom:0}
+
+/* ---------- 4. numbered pagination: one even row, equal buttons ---------- */
+.pager-row{flex-wrap:nowrap;gap:8px}
+.pager-btn{min-width:44px;height:44px;flex:0 0 auto}
+.pager-gap{min-width:18px}
+
+/* ---------- 5. «مفتوح دلوقتي» sticks with the header ---------- */
+.hoursbar{position:sticky;top:0;z-index:41}
+.topbar{top:var(--hours-h,0px)}
+
+/* ---------- 6. the floating WhatsApp button never covers the last line ---------- */
+/* the clearance lives inside the footer so the page ends on the footer colour,
+   and the floating button never sits on the address or the contact links */
+.footer{padding-bottom:104px}
+@media (min-width:900px){.footer{padding-bottom:80px}}
+
+/* ---------- 7. tap targets at 44px ---------- */
+.cart-close{width:44px;height:44px;border-radius:12px;font-size:15px}
+.mode-switch button{min-height:44px}
+.foot-contact .wa-inline{display:inline-flex;align-items:center;min-height:44px;padding-block:6px}
+
+/* ---------- 8. ME4OO must not read as ME400 at 11px ---------- */
+.brand-mark{letter-spacing:1.7px;padding-inline:9px}
+
+/* ---------- 9. home: the shop photo and the three reviews under the hero ---------- */
+.home-proof{padding-top:10px}
+.home-proof .rev-strip{margin-top:18px}
+
+/* ---------- 10. one short price line on the catalog cards ---------- */
+.card .ladder{font-size:13px}
+
+/* 3b. على الموبايل: أول سعر لازم يبان من غير سكرول */
+@media (max-width:699px){
+  #packages{padding-top:18px}
+  #packages .pkg-head .sub{margin-bottom:8px}
+  #packages .pkg-note{margin:0 0 10px;font-size:13.5px;line-height:1.7}
+  #packages .modes{gap:8px;margin-bottom:12px}
+  #packages .mode{padding:11px 13px}
+}
+
+/* 5b. anchor jumps clear the sticky hours bar + header + chips */
+section[id],article[id]{scroll-margin-top:calc(var(--topbar-h,96px) + 12px)}

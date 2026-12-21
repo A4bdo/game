@@ -51,7 +51,7 @@
     return !!g && typeof g.size === "number" && g.size > 0;
   }
   function sizeLabel(g) {
-    if (!knownSize(g)) return "الحجم قيد التأكيد";
+    if (!knownSize(g)) return "الحجم لسه بيتأكد";
     return "≈ " + gb(g.size) + (g.est ? " · تقديري" : "");
   }
   function gb(n) {
@@ -72,7 +72,7 @@
 
   function overText() {
     return "مش فاضل مساحة كافية في " + STORE.packages[state.pkg].label +
-      ". شيل لعبة" + (state.pkg === "500" ? "، أو كبّر لباقة 1 تيرا." : " الأول.");
+      ". شيل لعبة" + (state.pkg === "500" ? "، أو اختار باقة 1 تيرا." : " الأول.");
   }
 
   function wouldOver(id) {
@@ -189,15 +189,14 @@
           '</div>' +
           (knownSize(g) ? '<span class="tag tag-size' + (g.est ? ' tag-est' : '') + '">' + sizeLabel(g) + '</span>' : '') +
           '<button class="add" type="button" data-add="' + g.id + '" aria-label="' +
-            (inCart ? "شيل " : "ضيف ") + g.name + ' من السلة">' + (inCart ? "✓" : "+") + '</button>' +
+            (inCart ? "شيل " + g.name + " من السلة" : "ضيف " + g.name + " للسلة") + '">' + (inCart ? "✓" : "+") + '</button>' +
         '</div>' +
         '<div class="card-body">' +
           '<h3 class="card-title" dir="auto">' + g.name + '</h3>' +
           '<div class="ladder">' +
             (state.mode === "package"
-              ? '<span class="lad lad-inc"><b>مشمولة</b> في الباقة</span>'
-              : '<span class="lad"><b>' + egp(STORE.singlePrice) + '</b> للعبة واحدة</span>' +
-                '<span class="lad lad-many"><b>' + egp(STORE.bundlePrice) + '</b> للعبة من لعبتين أو أكتر</span>') +
+              ? '<span class="lad lad-inc"><b>داخلة</b> في الباقة</span>'
+              : '<span class="lad lad-many"><b>' + egp(STORE.singlePrice) + '</b> للعبة</span>') +
           '</div>' +
         '</div>' +
       '</article>';
@@ -424,10 +423,10 @@
     var countTxt = (list.length === total
       ? total + " لعبة متاحة"
       : list.length + " من " + total + " لعبة") +
-      " · " + sized + " بحجم تقديري. الأرقام تقديرية بعد التثبيت وبتختلف حسب النسخة والتحديثات، واللي مكتوب جنبه «قيد التأكيد» بنأكده قبل التجهيز.";
+      " · " + sized + " بحجم تقديري. الأرقام تقديرية بعد التثبيت، وبتختلف حسب النسخة والتحديثات. واللي مكتوب جنبه «تقديري» بنأكده قبل التجهيز.";
     if (state.mode === "package") {
       countTxt = "بتختار ألعاب " + STORE.packages[state.pkg].label +
-        " — الألعاب مشمولة في سعر الباقة. " + countTxt;
+        " — الألعاب داخلة في سعر الباقة. " + countTxt;
     }
     $("#catSub").textContent = countTxt;
     var pl = $("#priceLine");
@@ -519,10 +518,13 @@
       var hb = document.getElementById("hoursBar");
       var off = 0;
       if (hb && getComputedStyle(hb).position === "sticky") off = hb.offsetHeight;
+      document.documentElement.style.setProperty("--hours-h", off + "px");
       document.documentElement.style.setProperty("--topbar-h", (off + tb.offsetHeight) + "px");
     }
     syncTop();
     window.addEventListener("resize", syncTop);
+    window.addEventListener("load", syncTop);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTop);
     window.addEventListener("hashchange", function () {
       var r = parseHash();
       goRoute(r.route, r.params);
@@ -565,7 +567,7 @@
       if (g && news.indexOf(g) === -1) news.push(g);
     });
     var html = "";
-    if (top.length) html += '<div class="feat-head"><h3 class="feat-title">الأكثر طلباً</h3><span class="feat-note">الأعلى مشاهدة عند الزباين</span></div>' +
+    if (top.length) html += '<div class="feat-head"><h3 class="feat-title">الأكثر طلباً</h3><span class="feat-note">الأكتر مشاهدة عند العملاء</span></div>' +
       '<div class="feat-strip">' + top.map(featCard).join("") + '</div>';
     if (news.length) html += '<div class="feat-head"><h3 class="feat-title">وصل حديثاً</h3><span class="feat-note">آخر ما نزل</span></div>' +
       '<div class="feat-strip">' + news.map(featCard).join("") + '</div>';
@@ -652,7 +654,7 @@
         warn.textContent = overText();
       } else if (t.unknown > 0) {
         warn.hidden = false;
-        warn.textContent = "فيه " + t.unknown + " لعبة بحجم لسه مش متأكد منه، وهنأكده معاك قبل التجهيز.";
+        warn.textContent = "فيه " + gamesCount(t.unknown) + " لسه محتاجة تأكيد حجم، وهنأكدها معاك قبل التجهيز.";
       } else {
         warn.hidden = true;
       }
@@ -699,7 +701,7 @@
     $("#cartFine").textContent = t.over
       ? "اختار مساحة مناسبة الأول عشان تبعت الطلب."
       : (t.unknown > 0 && !state.unknownOk
-        ? "وافق على تأكيد حجم الألعاب اللي مش متأكد منه عشان تكمل."
+        ? "وافق على تأكيد حجم الألعاب اللي لسه مش متأكدين منها عشان تكمل."
         : "مفيش دفع على الموقع. بنأكد الطلب والميعاد على واتساب.");
 
     // cards only reflect the added state (the price ladder is the same in both modes)
@@ -721,7 +723,8 @@
     $$(".pkg").forEach(function (p) {
       var on = state.mode === "package" && p.getAttribute("data-pkg") === state.pkg;
       p.style.borderColor = on ? "rgba(192,132,252,.75)" : "";
-      var b = $(".btn", p);
+      // the WhatsApp button on «تعديل الجهاز لوحده» keeps its own label
+      var b = $(".btn-primary", p);
       if (b) b.textContent = on ? "الباقة المختارة ✓ · اختار ألعابها" : "اختار الباقة دي وابدأ تختار ألعابها";
     });
   }
@@ -746,7 +749,7 @@
     var t = totals();
     $("#pbName").innerHTML = pkg.labelHtml || pkg.label;
     $("#pbPrice").textContent = egp(pkg.price);
-    $("#pbLine").textContent = "اختار الألعاب اللي جوه الباقة من القائمة تحت. الألعاب مشمولة في سعر الباقة، " +
+    $("#pbLine").textContent = "اختار الألعاب اللي جوه الباقة من القائمة تحت. الألعاب داخلة في سعر الباقة، " +
       "ومساحتها " + pkg.space + ".";
     $("#pbCount").textContent = !t.count ? "0 لعبة"
       : (t.size > 0 ? gamesCount(t.count) + " · " + gb(t.size) : gamesCount(t.count));
@@ -792,7 +795,7 @@
         pkg: pick,
         line: "اختيارك " + pickedLabel(t.count) + " = " + egp(t.total) + " · " + p.label + " " + egp(p.price) +
           " وفيها تعديل الجهاز، يعني أوفر ليك " + egp(t.total - p.price) + ".",
-        action: "حوّلها لـ" + p.label
+        action: "غيّرها لـ" + p.label
       };
     }
     return {
@@ -847,7 +850,7 @@
       toast("اتضافت: " + game(id).name + " · السلة فيها " + gamesCount(state.items.length));
       return true;
     }
-    toast("اللعبة دي في السلة بالفعل");
+    toast("اللعبة دي في السلة خلاص");
     return false;
   }
 
@@ -971,7 +974,7 @@
     out.hidden = false;
     var capLabel = isPkgCap() ? STORE.packages[fit.cap].label : "مساحة عندك " + gb(fitCapGb());
     var priceLine = isPkgCap()
-      ? "سعر الباقة ثابت: " + egp(STORE.packages[fit.cap].price) + " مهما اختارت من ألعاب"
+      ? "سعر الباقة ثابت: " + egp(STORE.packages[fit.cap].price) + " مهما اخترت من ألعاب"
       : "الحساب على الألعاب: " + egp(STORE.singlePrice) + " للعبة واحدة، " + egp(STORE.bundlePrice) + " للعبة من لعبتين أو أكتر";
     out.innerHTML =
       '<div class="fit-head"><strong>' + items.length + ' لعبة</strong>' +
@@ -1159,7 +1162,7 @@
       } else if (t.hasAttribute("data-suggest-pkg")) {
         var _sp = t.getAttribute("data-suggest-pkg");
         setPkg(_sp);
-        toast("بقى " + STORE.packages[_sp].label + " — نفس ألعابك زي ما هي");
+        toast("اتغيرت لـ" + STORE.packages[_sp].label + " — نفس ألعابك زي ما هي");
       }
     });
 
@@ -1557,12 +1560,12 @@
     state.mode = "standalone"; state.items = []; renderAll(); renderCatalog();
     ok("every card shows a price line", $$("#grid .card .ladder").length === $$("#grid .card").length,
        $$(".card .ladder").length);
-    ok("ladder shows 50 for one game", $$(".card .lad:not(.lad-many) b").every(function (b) { return b.textContent === "50ج"; }));
-    ok("ladder shows 35 from two games", $$("#grid .card .lad-many b").every(function (b) { return b.textContent === "35ج"; }));
+    ok("one price line per card, 50 first", $$("#grid .card .lad-many").every(function (b) { return b.textContent.indexOf("50ج") === 0; }));
+    ok("the strip above the catalog still carries both prices", $("#priceLine").textContent.indexOf("50ج") !== -1 && $("#priceLine").textContent.indexOf("35ج") !== -1, $("#priceLine").textContent);
     ok("standalone cards carry no package-inclusion copy", $$("#grid .card").every(function (c) {
       return c.textContent.indexOf("داخل الباقة") === -1 &&
              c.textContent.indexOf("مش بالواحدة") === -1 &&
-             c.textContent.indexOf("مشمولة") === -1;
+             c.textContent.indexOf("داخلة") === -1;
     }));
     state.mode = "package"; state.pkg = "500"; renderAll(); renderCatalog();
     ok("package cards say the game is included in the package",
@@ -1582,11 +1585,11 @@
        $("#pkgBar").hidden === false && $("#pbName").textContent === "الباقة الشاملة" &&
        $("#pbPrice").textContent === "400ج", $("#pbName").textContent + " / " + $("#pbPrice").textContent);
     ok("the bar says the games are included in the package",
-       $("#pbLine").textContent.indexOf("مشمولة") !== -1 && $("#pbLine").textContent.indexOf("500 جيجا") !== -1,
+       $("#pbLine").textContent.indexOf("داخلة") !== -1 && $("#pbLine").textContent.indexOf("500 جيجا") !== -1,
        $("#pbLine").textContent);
     ok("the catalog heading says he now picks the package games",
        $("#catSub").textContent.indexOf("بتختار ألعاب الباقة الشاملة") !== -1 &&
-       $("#catSub").textContent.indexOf("مشمولة في سعر الباقة") !== -1, $("#catSub").textContent.slice(0, 60));
+       $("#catSub").textContent.indexOf("داخلة في سعر الباقة") !== -1, $("#catSub").textContent.slice(0, 60));
     ok("the per-game price line is hidden inside a package", $("#priceLine").hidden === true);
     ok("the bar asks for a first game before checkout",
        $("#pbGo").disabled === true && $("#pbGo").textContent.indexOf("اختار") !== -1, $("#pbGo").textContent);
@@ -1625,7 +1628,7 @@
        $$("#grid .card .lad-many").length + " / " + $$("#grid .card").length);
     ok("the catalog heading doesn't claim he's picking a package",
        $("#catSub").textContent.indexOf("بتختار ألعاب") === -1 &&
-       $("#catSub").textContent.indexOf("مشمولة في سعر الباقة") === -1, $("#catSub").textContent.slice(0, 50));
+       $("#catSub").textContent.indexOf("داخلة في سعر الباقة") === -1, $("#catSub").textContent.slice(0, 50));
     ok("the packages page keeps its cards fully visible", $("#pkgs").style.opacity === "" || $("#pkgs").style.opacity === "1",
        $("#pkgs").style.opacity);
     var d1 = $$("#grid .card")[0].getAttribute("data-id");
@@ -1785,7 +1788,7 @@
     state.mode = "package"; state.pkg = "500"; state.items = [unsized.id]; state.unknownOk = false; renderAll();
     ok("unsized game does not count in package size", totals().size === 0 && totals().unknown === 1, totals().size + "/" + totals().unknown);
     ok("cart row shows the pending label, not 0 GB", $$("#cartList .ci-sub").some(function (e) {
-      return e.textContent.indexOf("الحجم قيد التأكيد") !== -1;
+      return e.textContent.indexOf("الحجم لسه بيتأكد") !== -1;
     }), $$("#cartList .ci-sub").map(function (e) { return e.textContent; }).join(" | "));
     ok("checkout blocked while an unsized game is unconfirmed", $("#checkout").disabled === true);
     ok("confirmation checkbox is shown", $("#unknownOkWrap").hidden === false);
@@ -1920,8 +1923,13 @@
     })());
     var tbEl = document.querySelector(".topbar");
     var tbCS = getComputedStyle(tbEl);
-    ok("header sticks to the top", tbCS.position === "sticky" && tbCS.top === "0px",
-       tbCS.position + "/" + tbCS.top);
+    var hbEl = document.getElementById("hoursBar");
+    var hbCS = hbEl ? getComputedStyle(hbEl) : null;
+    ok("hours bar sticks with the header", !!hbCS && hbCS.position === "sticky" && hbCS.top === "0px",
+       hbCS ? hbCS.position + "/" + hbCS.top : "no hours bar");
+    ok("header sticks right under the hours bar",
+       tbCS.position === "sticky" && Math.abs(parseFloat(tbCS.top) - (hbEl ? hbEl.offsetHeight : 0)) <= 1,
+       tbCS.position + "/" + tbCS.top + " vs hours " + (hbEl ? hbEl.offsetHeight : 0));
     if (window.innerWidth < 860) {
       var navCS = getComputedStyle(navEl);
       var navR = navEl.getBoundingClientRect(), tbR = tbEl.getBoundingClientRect();
@@ -2066,10 +2074,10 @@
     var inCart = state.items.indexOf(g.id) !== -1;
     var pkg = STORE.packages[state.pkg];
     var price = state.mode === "package"
-      ? '<span class="lad lad-inc"><b>مشمولة</b> في ' + pkg.label + '</span>'
+      ? '<span class="lad lad-inc"><b>داخلة</b> في ' + pkg.label + '</span>'
       : '<span class="lad"><b>' + egp(STORE.singlePrice) + '</b> للعبة واحدة</span>' +
         '<span class="lad lad-many"><b>' + egp(STORE.bundlePrice) + '</b> للعبة من لعبتين أو أكتر</span>';
-    var size = knownSize(g) ? gb(g.size) + (g.est ? " (تقديري)" : "") : "قيد التأكيد";
+    var size = knownSize(g) ? gb(g.size) + (g.est ? " (تقديري)" : "") : "لسه بيتأكد";
     var ask = "عايز أستفسر عن لعبة: " + g.name;
     box.innerHTML =
       '<a class="game-back" href="#catalog">‹ رجوع لقايمة الألعاب</a>' +
