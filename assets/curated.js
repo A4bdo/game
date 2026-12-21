@@ -26,10 +26,6 @@ window.ME400_CURATED = [
    {
     "id": "wwe-2k25",
     "name": "WWE 2K25"
-   },
-   {
-    "id": "pes-2013",
-    "name": "PES 2013"
    }
   ]
  },

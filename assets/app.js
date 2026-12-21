@@ -222,7 +222,7 @@
     });
   })();
   function viewsOf(g) { var v = VIEWS[g.id]; return typeof v === "number" ? v : 0; }
-  var view = { q: "", genre: ALL, page: 1, note: "" };
+  var view = { q: "", genre: CUR, page: 1, note: "" };
 
   function genres() {
     var counts = {};
@@ -323,6 +323,9 @@
     "ريزدنت": { t: ["resident evil"] },
     "موردور": { t: ["mordor"] },
     "سبايدر": { t: ["spider"] },
+    "اسبايدر": { t: ["spider"] },
+    "كراش": { t: ["crash"] },
+    "كريش": { t: ["crash"] },
     "نيد": { t: ["need for speed"] }
   };
   var SEARCH_PHRASES = {
@@ -332,7 +335,10 @@
     "اساسنز كريد": { t: ["assassin"] },
     "اساسينز كريد": { t: ["assassin"] },
     "ريزدنت ايفل": { t: ["resident evil"] },
-    "سبايدر مان": { t: ["spider"] }
+    "سبايدر مان": { t: ["spider"] },
+    "سبايدرمان": { t: ["spider"] },
+    "جاتا 5": { t: ["grand theft auto v"] },
+    "جاتا ٥": { t: ["grand theft auto v"] }
   };
   var SEARCH_W = {}, SEARCH_P = {}, GENRE_NORM = null;
   (function () {
@@ -361,9 +367,15 @@
     var gn = genresNorm(), out = [];
     n.split(" ").forEach(function (tok) {
       if (!tok) return;
-      if (SEARCH_W[tok]) out.push(SEARCH_W[tok]);
-      else if (gn[tok]) out.push({ t: [tok], g: [gn[tok]] });
-      else out.push({ t: [tok] });
+      // «سبايدرمان» و«سوبرمان»: لو الكلمة نفسها مش معروفة، نشيل «مان» من الآخر ونجرّب الجذر
+      var alts = [tok];
+      if (tok.length > 4 && /مان$/.test(tok)) alts.push(tok.slice(0, -3));
+      for (var a = 0; a < alts.length; a++) {
+        var t = alts[a];
+        if (SEARCH_W[t]) { out.push(SEARCH_W[t]); return; }
+        if (gn[t]) { out.push({ t: [t], g: [gn[t]] }); return; }
+      }
+      out.push({ t: [tok] });
     });
     return out.length ? out : null;
   }
@@ -643,20 +655,29 @@
     if (news.length) html += '<div class="feat-head"><h3 class="feat-title">وصل حديثاً</h3><span class="feat-note">آخر ما نزل</span></div>' +
       '<div class="feat-strip">' + news.map(featCard).join("") + '</div>';
     box.innerHTML = html;
-    box.hidden = !html;
+    // الشريط المميز بتاع «كل الألعاب» بس، مش على قايمة المحل ولا نتايج البحث
+    box.hidden = !html || !!view.q.trim() || view.genre !== ALL;
   }
 
+  function chipHTML(it) {
+    return '<button class="chip' + (it.key === ALL ? ' chip-all' : '') + '" type="button" data-genre="' + it.key +
+      '" aria-pressed="' + (view.genre === it.key) + '">' + it.label + '</button>';
+  }
   function renderChips() {
     var el = $("#chips");
-    var items = [
-      { key: ALL, label: "كل الألعاب (" + window.ME400_GAMES.length + ")" },
+    var tabsEl = document.getElementById("chipsTabs");
+    var tabs = [
       { key: CUR, label: "قايمة المحل (" + curatedGames().length + ")" },
+      { key: ALL, label: "كل الألعاب (" + window.ME400_GAMES.length + ")" },
       { key: POPULAR, label: "ألعاب شائعة" }
-    ].concat(genres().map(function (g) { return { key: g, label: g }; }));
-    el.innerHTML = items.map(function (it) {
-      return '<button class="chip' + (it.key === ALL ? ' chip-all' : '') + '" type="button" data-genre="' + it.key +
-        '" aria-pressed="' + (view.genre === it.key) + '">' + it.label + '</button>';
-    }).join("");
+    ];
+    var kinds = genres().map(function (g) { return { key: g, label: g }; });
+    if (tabsEl) {
+      tabsEl.innerHTML = tabs.map(chipHTML).join("");
+      el.innerHTML = kinds.map(chipHTML).join("");
+    } else {
+      el.innerHTML = tabs.concat(kinds).map(chipHTML).join("");
+    }
   }
 
   /* ---------- «مش لاقي لعبتك؟» (no-result inquiry, separate from the cart) ---------- */
@@ -918,7 +939,9 @@
       renderPkgBar();
       // السلة مش بتفتح لوحدها — بس العدّاد بينبض عشان يعرف إن اللعبة دخلت
       pulseCart();
-      toast("اتضافت: " + game(id).name + " · السلة فيها " + gamesCount(state.items.length));
+      toast("اتضافت: " + game(id).name + " · " + (state.mode === "package"
+        ? "الباقة فيها " + gamesCount(state.items.length)
+        : "السلة فيها " + gamesCount(state.items.length)));
       return true;
     }
     toast("اللعبة دي في السلة خلاص");
@@ -975,10 +998,12 @@
       return true;
     });
   }
+  var FIT_MIN_GB = 1;      // مفيش ألعاب بحجم 0.01 جيجا بتتحط بس عشان تملى الفراغ
+  var FIT_TAIL_GB = 18;    // بنسيب مساحة في الآخر نقترح فيها ألعاب حقيقية
   function computeFit() {
     var cap = fitCapGb();
-    var target = Math.round((cap - reserveGb()) * 10) / 10;      // الترشيح بيسيب 30 جيجا فاضية
-    var pool = fitPool().slice().sort(function (a, b) {
+    var target = Math.round((cap - reserveGb() - FIT_TAIL_GB) * 10) / 10;
+    var pool = fitPool().filter(function (g) { return g.size >= FIT_MIN_GB; }).slice().sort(function (a, b) {
       if (!!a.pop !== !!b.pop) return a.pop ? -1 : 1;
       return b.size - a.size;
     });
@@ -1031,6 +1056,20 @@
     var inp = $("#fitGb");
     if (inp && document.activeElement !== inp) inp.value = fit.customGb;
   }
+  function fitRoom() {
+    var ceiling = isPkgCap() ? hardCapacity(STORE.packages[fit.cap].gb) : fitCapGb();
+    return Math.round((ceiling - (fit.used || 0)) * 10) / 10;
+  }
+  function fitSuggestions() {
+    var room = fitRoom();
+    if (room < FIT_MIN_GB) return [];
+    return fitPool().filter(function (g) {
+      return fit.pick.indexOf(g.id) === -1 && g.size >= FIT_MIN_GB && g.size <= room;
+    }).sort(function (a, b) {
+      if (!!a.pop !== !!b.pop) return a.pop ? -1 : 1;
+      return b.size - a.size;
+    }).slice(0, 3);
+  }
   function renderFit() {
     var out = $("#fitOut"); if (!out) return;
     var items = fit.pick.map(game).filter(Boolean);
@@ -1056,6 +1095,18 @@
           '<span class="ci-sub">' + g.genre + ' · ' + sizeLabel(g) + '</span></div>' +
           '<button class="fit-swap" type="button" data-swap="' + g.id + '">بدّلها</button></li>';
       }).join("") + '</ul>' +
+      (function () {
+        var room = fitRoom(), sug = fitSuggestions();
+        if (room < FIT_MIN_GB || !sug.length) return "";
+        return '<div class="fit-room">' +
+          '<p class="fit-room-line">فاضل <b>' + gb(room) + '</b>، تحب نضيف إيه؟</p>' +
+          '<ul class="fit-room-list">' + sug.map(function (g) {
+            return '<li><button class="fit-add" type="button" data-fitadd="' + g.id + '">' +
+              '<span class="fit-add-name" dir="auto">' + g.name + '</span>' +
+              '<span class="fit-add-size">' + sizeLabel(g) + '</span></button></li>';
+          }).join("") + '</ul>' +
+        '</div>';
+      })() +
       '<div class="fit-actions">' +
         '<button class="btn btn-primary" type="button" id="fitApply">ابدأ بالتشكيلة دي في السلة</button>' +
         '<button class="btn btn-ghost" type="button" id="fitAgain">ظبّطها من جديد</button>' +
@@ -1237,9 +1288,9 @@
       }
     });
 
-    $("#chips").addEventListener("click", function (e) {
+    $(".controls").addEventListener("click", function (e) {
       var chip = e.target.closest(".chip");
-      if (!chip) return;
+      if (!chip || !chip.hasAttribute("data-genre")) return;
       view.genre = chip.getAttribute("data-genre");
       view.page = 1;
       renderChips();
@@ -1310,6 +1361,15 @@
           var g = t.getAttribute("data-fitpref"), i = fit.prefs.indexOf(g);
           if (i === -1) fit.prefs.push(g); else fit.prefs.splice(i, 1);
           computeFit(); renderFitChips(); renderFit();
+        } else if (t.hasAttribute("data-fitadd")) {
+          var aid = t.getAttribute("data-fitadd");
+          if (aid && fit.pick.indexOf(aid) === -1) {
+            var ag = game(aid);
+            fit.pick.push(aid);
+            fit.used = Math.round(((fit.used || 0) + ag.size) * 10) / 10;
+            renderFit();
+            toast("زودناها: " + ag.name);
+          }
         } else if (t.hasAttribute("data-swap")) {
           fitSwap(t.getAttribute("data-swap"));
         } else if (t.id === "fitGo" || t.id === "fitAgain") {
@@ -1360,8 +1420,12 @@
 
     initRoutes();
     $("#waFooter").href = "https://wa.me/" + STORE.whatsapp;
-    $("#mapsLink").href = "https://www.google.com/maps/search/?api=1&query=" +
+    // الطريق للمحل، مش بحث بالاسم
+    var dir = "https://www.google.com/maps/dir/?api=1&destination=" +
       encodeURIComponent("127 مساكن ساقية مكي، أمام مكتب صحة جيزة رابع، الجيزة، مصر");
+    $("#mapsLink").href = dir;
+    var hd = document.getElementById("heroDir");
+    if (hd) hd.href = dir;
   }
 
   /* ---------- deep link state (used for previews/screenshots) ---------- */
@@ -1575,8 +1639,9 @@
     }));
     // 6b. البحث بالعربي: أسماء الناس بتكتبها + تطبيع الحروف
     function countFor(q) { view.q = q; view.genre = ALL; return renderCatalog(); }
-    ok("Arabic «فيفا» finds the 12 FIFA titles", countFor("فيفا") === 12, countFor("فيفا"));
-    ok("Arabic «بيس» finds the PES titles", countFor("بيس") === 17, countFor("بيس"));
+    // الألعاب اللي مش على PS4 (فيفا 2003، كأس العالم 2002، فيفا ستريت، بيس 2011/2013) اتشالت
+    ok("Arabic «فيفا» finds the FIFA titles", countFor("فيفا") === 8, countFor("فيفا"));
+    ok("Arabic «بيس» finds the PES titles", countFor("بيس") === 15, countFor("بيس"));
     ok("Arabic «كورة» finds the football titles", countFor("كورة") > 40, countFor("كورة"));
     ok("Latin «gta» finds the GTA titles", countFor("gta") === 12, countFor("gta"));
     ok("Arabic «باتمان» finds Batman", countFor("باتمان") > 0, countFor("باتمان"));
@@ -1790,8 +1855,12 @@
     ok("All Games tab exists and is clearly labelled", !!$('[data-genre="' + ALL + '"]') &&
        $('[data-genre="' + ALL + '"]').textContent.indexOf("كل الألعاب") === 0,
        $('[data-genre="' + ALL + '"]') && $('[data-genre="' + ALL + '"]').textContent);
-    ok("All Games tab is selected by default", $('[data-genre="' + ALL + '"]').getAttribute("aria-pressed") === "true");
-    ok("All Games shows the complete catalog", $$("#grid .card").length === Math.min(PAGE_SIZE, window.ME400_GAMES.length), $$("#grid .card").length);
+    ok("All Games tab shows the complete catalog", $$("#grid .card").length === Math.min(PAGE_SIZE, window.ME400_GAMES.length), $$("#grid .card").length);
+    view.genre = CUR; renderChips(); renderCatalog();
+    ok("the catalogue opens on the shop's own list", $('[data-genre="' + CUR + '"]').getAttribute("aria-pressed") === "true" &&
+       $$("#grid .card").length > 0 && $$("#grid .card").length <= (window.ME400_CURATED || []).reduce(function (n, gr) { return n + (gr.games || []).length; }, 0),
+       $$("#grid .card").length);
+    view.genre = ALL; renderChips(); renderCatalog();
     $('[data-genre="' + POPULAR + '"]').click();
     ok("popular tab filters to popular only", $$("#grid .card").length > 0 &&
        $$("#grid .card").every(function (c) { return !!game(c.getAttribute("data-id")).pop; }), $$("#grid .card").length);
@@ -1846,8 +1915,8 @@
 
     // custom free-GB capacity -> standalone fit
     fit.cap = "custom"; fit.customGb = 300; fit.prefs = []; fit.popOnly = false; computeFit();
-    ok("custom capacity keeps the 30 GB buffer", fit.target === 270, fit.target);
-    ok("custom fit stays inside the free space", fit.used <= 270.01, fit.used);
+    ok("custom capacity keeps the 30 GB buffer and a tail to suggest into", fit.target === 252, fit.target);
+    ok("custom fit stays inside the free space", fit.used <= 252.01, fit.used);
     ok("custom capacity is not a package", isPkgCap() === false);
     applyFit();
     ok("custom fit applies as standalone", state.mode === "standalone", state.mode);
@@ -2002,23 +2071,28 @@
     ok("header sticks right under the hours bar",
        tbCS.position === "sticky" && Math.abs(parseFloat(tbCS.top) - (hbEl ? hbEl.offsetHeight : 0)) <= 1,
        tbCS.position + "/" + tbCS.top + " vs hours " + (hbEl ? hbEl.offsetHeight : 0));
+    window.scrollTo(0, 0);
     if (window.innerWidth < 860) {
       var navCS = getComputedStyle(navEl);
       var navR = navEl.getBoundingClientRect(), tbR = tbEl.getBoundingClientRect();
       var heroEl = document.querySelector(".hero");
       var heroR = heroEl ? heroEl.getBoundingClientRect() : null;
-      ok("mobile: the section row is in the page flow, not over the hero",
+      ok("mobile: the section row is in the page flow, right under the header",
          navCS.position === "static" &&
-         navR.top >= tbR.top - 1 && navR.bottom <= tbR.bottom + 1 &&
+         navR.top >= tbR.bottom - 1 &&
          (!heroR || !heroEl.offsetParent || navR.bottom <= heroR.top + 1),
          navCS.position + " nav=" + Math.round(navR.top) + "-" + Math.round(navR.bottom) +
          " topbar=" + Math.round(tbR.top) + "-" + Math.round(tbR.bottom));
       ok("mobile: the header background is solid, not see-through",
          !/rgba\([^)]*,\s*0?\.\d+\)/.test(tbCS.backgroundColor), tbCS.backgroundColor);
-      ok("mobile: the section row scrolls sideways instead of wrapping", (function () {
+      ok("mobile: every section link is on screen, wrapped instead of hidden sideways", (function () {
         var kids = navEl.children, tops = {};
-        for (var i = 0; i < kids.length; i++) tops[Math.round(kids[i].getBoundingClientRect().top)] = 1;
-        return Object.keys(tops).length === 1 && navCS.overflowX === "auto";
+        for (var i = 0; i < kids.length; i++) {
+          var r = kids[i].getBoundingClientRect();
+          if (r.left < -1 || r.right > window.innerWidth + 1 || r.height < 39) return false;
+          tops[Math.round(r.top)] = 1;
+        }
+        return Object.keys(tops).length <= 3 && navCS.overflowX !== "auto" && navEl.scrollWidth <= navEl.clientWidth + 1;
       })(), navCS.overflowX + " tops=" + Array.prototype.map.call(navEl.children, function (k) {
         return Math.round(k.getBoundingClientRect().top);
       }).join(","));

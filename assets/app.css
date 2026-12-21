@@ -147,6 +147,14 @@ s{color:var(--muted-2)}
 }
 .lede{color:var(--muted);font-size:15.5px;margin:0 0 20px;max-width:56ch}
 .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+/* السعر تحت الزرار الأساسي، والعنوان تحت شريط الثقة */
+.hero-from{margin:-8px 0 14px;font-size:14px;font-weight:700;color:#ffe6ab}
+.hero-from b{font-size:20px;font-weight:800;color:#fff}
+.hero-addr{margin:12px 0 0;font-size:12.5px;line-height:1.7;color:#b6c4e2}
+.hero-addr b{color:#e6e0f5}
+.hero-addr a{color:#9fd0ff;font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+/* الشارة بقت سطر السعر، فبتلف بدل ما تتقص */
+.kicker{max-width:100%;white-space:normal;line-height:1.6}
 
 .trust{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}
 .trust li{
@@ -731,6 +739,20 @@ s{color:var(--muted-2)}
 .fit-swap{background:transparent;border:1px solid rgba(192,132,252,.45);color:#e9d5ff;
   font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .fit-swap:hover{background:rgba(192,132,252,.16)}
+.fit-room{margin:14px 0 4px;padding:12px 14px;border-radius:14px;
+  background:rgba(59,130,246,.08);border:1px dashed rgba(96,165,250,.34)}
+.fit-room-line{margin:0 0 10px;font-size:13.5px;font-weight:700;color:#cfe0ff}
+.fit-room-line b{color:#fff}
+.fit-room-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:100%;min-width:0}
+.fit-room{max-width:100%;min-width:0}
+.fit-room-list li{margin:0}
+.fit-add{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:100%;min-width:0;
+  min-height:44px;padding:8px 12px;border-radius:12px;cursor:pointer;text-align:start;
+  background:rgba(255,255,255,.05);border:1px solid rgba(150,170,255,.28);color:#e8eefc;
+  font:inherit;font-size:13px;font-weight:700}
+.fit-add:hover{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.5)}
+.fit-add-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fit-add-size{flex:0 0 auto;font-size:12px;font-weight:600;color:#9fb4d8}
 .fit-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .fit-empty{font-size:14px;color:#cbd5e1}
 @media(min-width:760px){.fit-row{flex-direction:row;align-items:center;gap:14px}.fit-label{min-width:190px}.fit-head{flex-direction:row;align-items:baseline;gap:10px}}
@@ -798,6 +820,14 @@ s{color:var(--muted-2)}
 
 
 /* ===== sticky mobile section nav + anchor offsets ===== */
+.navstrip{display:none}
+@media (max-width:859px){
+  .navstrip{
+    display:block;background:rgba(8,5,14,.98);
+    border-bottom:1px solid var(--line);
+    padding-top:7px;
+  }
+}
 .mnav{
   display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
   padding:0 14px 8px;
@@ -1567,13 +1597,16 @@ body{font-size:17px;line-height:1.85}
     mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent);
     padding-inline-end:26px;
   }
-  .controls{position:relative}
-  .controls::after{
-    content:"‹";position:absolute;inset-inline-end:8px;bottom:8px;
+  /* التابات في سطر لوحدها، وسهم التمرير على سطر الأنواع بس، مش فوق تاب */
+  /* سهم التمرير بره صف الأنواع، مش فوق أول تاب */
+  .chips-wrap{position:relative;display:flex;align-items:center;gap:6px}
+  .chips-wrap::after{
+    content:"‹";flex:0 0 auto;
     width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
-    background:rgba(160,110,255,.35);border:1px solid rgba(192,132,252,.55);
+    background:rgba(160,110,255,.42);border:1px solid rgba(192,132,252,.55);
     color:#fff;font-size:16px;font-weight:900;line-height:1;pointer-events:none;
   }
+  #chips{flex:1 1 auto;min-width:0;padding-inline-end:18px}
   .fit-row .chips{flex-wrap:wrap;overflow-x:visible;row-gap:8px}
 }
 
@@ -1939,14 +1972,13 @@ body.lb-on{overflow:hidden}
   .topbar-in{height:56px}
 
   /* صف الأقسام */
-  .topbar .mnav{
-    display:flex;flex-wrap:nowrap;justify-content:flex-start;
+  .navstrip .mnav{
+    display:flex;flex-wrap:wrap;justify-content:center;
     position:static;inset:auto;
     grid-template-columns:none;
-    gap:8px;margin:0;padding:0 12px 10px;
+    gap:6px;margin:0;padding:0 10px 8px;
     background:none;border:0;box-shadow:none;max-height:none;
-    overflow-x:auto;overflow-y:hidden;
-    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    overflow:visible;
     -webkit-mask-image:none;mask-image:none;
     scroll-padding-inline:12px;
   }
@@ -1967,8 +1999,8 @@ body.lb-on{overflow:hidden}
   .mnav a{
     display:inline-flex;align-items:center;justify-content:center;
     flex:0 0 auto;
-    min-height:40px;padding:0 14px;
-    font-size:13px;font-weight:800;line-height:1;
+    min-height:40px;padding:0 13px;
+    font-size:12.5px;font-weight:800;line-height:1;
     color:#cfd8ee;
     background:rgba(255,255,255,.05);
     border:1px solid rgba(150,170,255,.34);
@@ -2100,3 +2132,20 @@ main > .section{background:linear-gradient(180deg,#05060f 0%,#04050c 100%)}
 
 /* 5b. anchor jumps clear the sticky hours bar + header + chips */
 section[id],article[id]{scroll-margin-top:calc(var(--topbar-h,96px) + 12px)}
+
+/* ---------- 20. الموبايل: الكلام والسعر الأول، صورة الجهاز بعده ---------- */
+@media (max-width:859px){
+  .hero-in .hero-copy{order:1}
+  .hero-in .hero-art{order:2;margin:14px 0 0}
+}
+
+/* ---------- 21. تابات طريقة العرض في سطر لوحدها ---------- */
+.chips-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chips-tabs .chip{flex:0 0 auto}
+@media (max-width:640px){
+  .chips-tabs{gap:6px}
+  .chips-tabs .chip{padding:6px 10px;font-size:12.5px}
+}
+
+/* الشريط المميز مايظهرش على قايمة المحل */
+.feat[hidden]{display:none}
