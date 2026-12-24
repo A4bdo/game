@@ -12,6 +12,7 @@
     whatsapp: "201002342554",           // 01002342554
     whatsappLocal: "01002342554",
     address: "127 مساكن مكي، ساقية مكي، الجيزة، أمام مكتب صحة الجيزة رابع، متفرع من شارع البحر الأعظم، الجيزة",
+    mapsUrl: "https://maps.app.goo.gl/AUdUrjcwwFSHx2zW9?g_st=ic",   // صفحة المحل على جوجل — الاسم بيظهر للعميل أول ما يدوس
     packages: {
       "500": { label: "الباقة الشاملة", labelHtml: "الباقة الشاملة", gb: 500, price: 400, was: null, space: "500 جيجا" },
       "1tb": { label: "باقة 1 تيرا", labelHtml: 'باقة <span class="lat">1</span> تيرا', gb: 1000, price: 700, was: null, space: "1 تيرا" }
@@ -1420,12 +1421,10 @@
 
     initRoutes();
     $("#waFooter").href = "https://wa.me/" + STORE.whatsapp;
-    // الطريق للمحل، مش بحث بالاسم
-    var dir = "https://www.google.com/maps/dir/?api=1&destination=" +
-      encodeURIComponent("127 مساكن ساقية مكي، أمام مكتب صحة جيزة رابع، الجيزة، مصر");
-    $("#mapsLink").href = dir;
+    // صفحة المحل على جوجل: الاسم والعنوان والتقييمات، ومنها الطريق
+    $("#mapsLink").href = STORE.mapsUrl;
     var hd = document.getElementById("heroDir");
-    if (hd) hd.href = dir;
+    if (hd) hd.href = STORE.mapsUrl;
   }
 
   /* ---------- deep link state (used for previews/screenshots) ---------- */

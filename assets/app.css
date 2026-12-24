@@ -1333,6 +1333,8 @@ body{font-size:17px;line-height:1.85}
 
 /* pickup landmark line */
 .addr .landmark{display:inline-block;margin:2px 0;font-weight:800;color:#c9b3ff}
+/* pickup shop name line */
+.addr .shop-name{display:inline-block;margin:0 0 2px;font-size:1.08em;font-weight:900;color:#fff;letter-spacing:.2px}
 
 /* section routing: one section at a time */
 [data-routes]{display:none}

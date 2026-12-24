@@ -1,3 +1,18 @@
+# ME4OO — round 11 (مكان الاستلام: اسم المحل + صفحة المحل على جوجل)
+
+Files changed in this zip (unzip over the repo folder, Overwrite all):
+
+- `index.html` — the pickup block now opens with **ME4OO PS STORE** above the address; the pickup map button is «المحل على خرائط جوجل» and opens the shop's own Google listing; its fine print says what the button does; the hero link is «شوف المحل على الخريطة»; the footer map link opens the same listing; LocalBusiness JSON-LD gets `hasMap`
+- `assets/app.js` — `STORE.mapsUrl` holds the listing link; the old maps/dir link built from the address text is gone, and both `#mapsLink` and `#heroDir` use `STORE.mapsUrl`
+- `assets/app.css` — one rule, `.addr .shop-name`, for the name line
+- `CHANGES.md` — this note
+
+Everything else is unchanged: the address text, the health-office landmark line, prices, games, photos, phones, hours.
+
+Listing link used: https://maps.app.goo.gl/AUdUrjcwwFSHx2zW9?g_st=ic (resolves to the ME4OO PS Store place card).
+
+---
+
 # ME4OO — round 3 fixes (QA pass)
 
 Files in this zip (unzip over the repo folder, Overwrite all):
