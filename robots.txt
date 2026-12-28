@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://a4bdo.github.io/game/sitemap.xml
+Sitemap: https://me4oo.netlify.app/sitemap.xml
