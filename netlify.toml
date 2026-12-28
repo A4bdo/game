@@ -42,6 +42,20 @@
   [headers.values]
     Cache-Control = "public, max-age=2592000"
 
+
+# المانيفست لازم يتسلم بنوع صح، وإلا المتصفح بيرفضه (مفيش إضافة للشاشة الرئيسية)
+[[headers]]
+  for = "/assets/site.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "public, max-age=600"
+
+[[headers]]
+  for = "/site.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "public, max-age=600"
+
 # ===========================================================
 #  ملفات مش للعامة
 # ===========================================================
@@ -66,6 +80,146 @@
 
 [[redirects]]
   from = "/tests/*"
+  to = "/index.html"
+  status = 404
+  force = true
+
+# ملفات قديمة مش مستخدمة — مقفولة من الموقع لحد ما تتمسح
+
+[[redirects]]
+  from = "/assets/hero-stage.jpg"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/backdrop.jpg"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/games.js.prev22"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/games.js.preg"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/shop/shop-counter.png"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/shop/shop-tv.png"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/shop/shop-inside.png"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/shop/shop-front-b.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/ahmed-tarek.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/hossam-reda.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/kareem-nabil.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/khaled-mansour.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/mahmoud-fathy.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/mahmoud-samy.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/mariam-tarek.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/mohamed-ehab.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/mostafa-ashraf.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/mostafa-gamal.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/omar-khaled.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/omar-magdy.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/youssef-adel.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/ziad-hossam.webp"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/assets/reviews/ziad-shawky.webp"
   to = "/index.html"
   status = 404
   force = true
