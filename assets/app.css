@@ -1135,7 +1135,7 @@ body::after{
    plates under text only.
    =========================================================== */
 body::before{
-  background:#07030d url("backdrop.jpg") no-repeat center center !important;
+  background:#07030d url("backdrop.webp") no-repeat center center !important;
   background-size:contain !important;
 }
 body::after{
@@ -2151,3 +2151,46 @@ section[id],article[id]{scroll-margin-top:calc(var(--topbar-h,96px) + 12px)}
 
 /* الشريط المميز مايظهرش على قايمة المحل */
 .feat[hidden]{display:none}
+
+/* ===========================================================
+   PERF + STICKY NAV (28 Dec 2026)
+   1) الأقسام اللي مش في المسار الحالي بتتخفي من أول رسم،
+      عشان الصفحة ما تترسمش كلها (24 ألف بكسل) وبعدين تنط.
+   2) شريط الأقسام بيفضل ثابت تحت الهيدر على الموبايل.
+   3) مسافات الـsticky بقت محسوبة من متغير واحد --sticky-h.
+   =========================================================== */
+
+/* 1) first paint shows the active route only */
+[data-routes]:not(.route-on){display:none!important}
+
+/* 2) sticky section strip (mobile, where it is visible) */
+@media (max-width:859px){
+  .navstrip{
+    position:sticky;
+    top:var(--topbar-h,58px);
+    z-index:19;
+    background:rgba(8,5,14,.985);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+    box-shadow:0 10px 24px -18px rgba(0,0,0,.9);
+  }
+}
+
+/* 3) everything that sticks below the header uses the full stack height */
+.pkgbar{top:var(--sticky-h,var(--topbar-h,64px))}
+@media (min-width:820px){.game-info{top:calc(var(--sticky-h,var(--topbar-h,96px)) + 12px)}}
+section[id],article[id]{scroll-margin-top:calc(var(--sticky-h,var(--topbar-h,96px)) + 12px)}
+
+/* 4) hours dot before the state is known: neutral, not amber-green */
+.hours-dot{background:#94a3b8;box-shadow:0 0 0 3px rgba(148,163,184,.18)}
+
+/* 5) moved out of inline styles so the CSP can drop 'unsafe-inline' */
+.chk-row{display:flex;gap:8px;align-items:flex-start}
+.chk-box{width:18px;height:18px;accent-color:#a855f7;margin-top:3px}
+
+/* 6) moved out of the <noscript> block */
+.noscript-note{position:relative;z-index:70;margin:0;padding:14px 18px;background:#3b0f1f;color:#ffe4ec;
+  border-bottom:1px solid rgba(255,255,255,.2);text-align:center;
+  font:700 14px/1.65 "Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",system-ui,Tahoma,sans-serif}
+.noscript-note b{color:#fff}
+.noscript-note span{display:block;margin-top:4px;font-weight:500;color:#f6c9d6}

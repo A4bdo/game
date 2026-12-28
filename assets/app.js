@@ -539,6 +539,7 @@
     return parseHash().route;
   }
   function showRoute(name) {
+    if (name !== "game") resetMeta();
     document.body.classList.toggle("route-game", name === "game");
     document.body.setAttribute("data-route", name);
     var blocks = document.querySelectorAll("[data-routes]");
@@ -602,8 +603,16 @@
       var hb = document.getElementById("hoursBar");
       var off = 0;
       if (hb && getComputedStyle(hb).position === "sticky") off = hb.offsetHeight;
+      var base = off + tb.offsetHeight;
+      var ns = document.querySelector(".navstrip");
+      var nsH = 0;
+      if (ns) {
+        var ncs = getComputedStyle(ns);
+        if (ncs.display !== "none" && ncs.position === "sticky") nsH = ns.offsetHeight;
+      }
       document.documentElement.style.setProperty("--hours-h", off + "px");
-      document.documentElement.style.setProperty("--topbar-h", (off + tb.offsetHeight) + "px");
+      document.documentElement.style.setProperty("--topbar-h", base + "px");
+      document.documentElement.style.setProperty("--sticky-h", (base + nsH) + "px");
     }
     syncTop();
     window.addEventListener("resize", syncTop);
@@ -682,6 +691,11 @@
   }
 
   /* ---------- «مش لاقي لعبتك؟» (no-result inquiry, separate from the cart) ---------- */
+  function countLabel(n) {
+    if (n === 1) return "لعبة واحدة";
+    if (n === 2) return "لعبتين";
+    return (n >= 3 && n <= 10) ? n + " ألعاب" : n + " لعبة";
+  }
   function cleanTitle() {
     return view.q.replace(/\s+/g, " ").trim().slice(0, 80);
   }
@@ -705,6 +719,22 @@
     $("#missHint").textContent = title
       ? "جرّب كلمة تانية، أو شيل فلتر النوع."
       : "شيل فلتر النوع وجرّب تاني.";
+    var allBtn = $("#missAllBtn");
+    if (allBtn) {
+      var anywhere = 0;
+      if (title && view.genre !== ALL) {
+        var keep = view.genre;
+        view.genre = ALL;
+        anywhere = catalogList().length;
+        view.genre = keep;
+      }
+      allBtn.hidden = !anywhere;
+      if (anywhere) {
+        allBtn.textContent = "فيه " + countLabel(anywhere) + " بالاسم ده في «كل الألعاب» — شوفها";
+        allBtn.setAttribute("aria-label", "يعرض " + anywhere + " نتيجة في كل الألعاب بدل قايمة المحل");
+        $("#missHint").textContent = "البحث بيدور في التاب المفتوح بس. اللعبة دي موجودة في الكتالوج الكامل.";
+      }
+    }
     btn.textContent = title
       ? "ابعت «" + (title.length > 32 ? title.slice(0, 32) + "…" : title) + "» على واتساب"
       : "كلّمنا على واتساب";
@@ -1238,6 +1268,8 @@
     var scrim = $("#scrim");
     cart.classList.toggle("open", open);
     cart.setAttribute("aria-hidden", String(!open));
+    // مقفولة: مش قابلة للفوكس ولا للقارئ الصوتي (inert)
+    if (open) cart.removeAttribute("inert"); else cart.setAttribute("inert", "");
     $("#cartBtn").setAttribute("aria-expanded", String(open));
     if (open) {
       scrim.hidden = false;
@@ -2246,12 +2278,61 @@
       window.scrollTo(0, Math.max(0, y));
     }
   }
+  var META0 = null;
+  function metaEl(sel) { return document.querySelector(sel); }
+  function captureMeta() {
+    var d = metaEl('meta[name="description"]'), c = metaEl('link[rel="canonical"]'),
+        t = metaEl('meta[property="og:title"]'), od = metaEl('meta[property="og:description"]'),
+        u = metaEl('meta[property="og:url"]'), i = metaEl('meta[property="og:image"]');
+    META0 = {
+      title: document.title,
+      desc: d ? d.getAttribute("content") : null,
+      canon: c ? c.getAttribute("href") : null,
+      ogt: t ? t.getAttribute("content") : null,
+      ogd: od ? od.getAttribute("content") : null,
+      ogu: u ? u.getAttribute("content") : null,
+      ogi: i ? i.getAttribute("content") : null
+    };
+  }
+  function applyMeta(o) {
+    if (!o) return;
+    if (o.title) document.title = o.title;
+    var pairs = [
+      ['meta[name="description"]', o.desc], ['link[rel="canonical"]', o.canon],
+      ['meta[property="og:title"]', o.ogt], ['meta[property="og:description"]', o.ogd],
+      ['meta[property="og:url"]', o.ogu], ['meta[property="og:image"]', o.ogi],
+      ['meta[name="twitter:title"]', o.ogt], ['meta[name="twitter:description"]', o.ogd],
+      ['meta[name="twitter:image"]', o.ogi]
+    ];
+    for (var i = 0; i < pairs.length; i++) {
+      var el = metaEl(pairs[i][0]);
+      if (!el || pairs[i][1] == null) continue;
+      if (el.tagName === "LINK") el.setAttribute("href", pairs[i][1]);
+      else el.setAttribute("content", pairs[i][1]);
+    }
+  }
+  function resetMeta() { if (META0) applyMeta(META0); }
+  function setGameMeta(g) {
+    var url = "https://me4oo.netlify.app/#game?id=" + encodeURIComponent(g.id);
+    var size = knownSize(g) ? "، حجمها حوالي " + gb(g.size) + " جيجا" : "";
+    var desc = g.name + " على PS4" + size + ". متاحة في ME4OO PS STORE بالجيزة — " +
+      egp(STORE.singlePrice) + " للعبة واحدة، " + egp(STORE.bundlePrice) +
+      " للعبة من لعبتين أو أكتر. ضمان 15 يوم ودفع عند الاستلام.";
+    applyMeta({
+      title: g.name + " — ألعاب PS4 | ME4OO PS STORE",
+      desc: desc, canon: url,
+      ogt: g.name + " — ME4OO PS STORE", ogd: desc, ogu: url,
+      ogi: g.img ? "https://me4oo.netlify.app/" + g.img : (META0 ? META0.ogi : null)
+    });
+  }
+
   function renderGame(id) {
     var box = document.getElementById("gameWrap");
     if (!box) return;
     var g = game(id || "");
     if (!g) { gameFallback(id); return; }
     if (g.id !== id) canonicalGameHash(g);
+    setGameMeta(g);
     var inCart = state.items.indexOf(g.id) !== -1;
     var pkg = STORE.packages[state.pkg];
     var price = state.mode === "package"
@@ -2394,6 +2475,7 @@
     if (bootRoute.route === "catalog" && bootRoute.params && bootRoute.params.p) {
       view.page = Math.max(1, parseInt(bootRoute.params.p, 10) || 1);
     }
+    captureMeta();
     renderChips();
     renderFitChips();
     renderMaint();
@@ -2415,6 +2497,13 @@
       var target = document.getElementById(p.get("scroll"));
       if (target) setTimeout(function () { target.scrollIntoView({ block: "start" }); }, 60);
     }
+    var missAll = document.getElementById("missAllBtn");
+    if (missAll) missAll.addEventListener("click", function () {
+      view.genre = ALL;
+      view.page = 1;
+      renderChips();
+      renderCatalog();
+    });
     if (p.get("open") === "1") openCart(true);
     if (p.get("selftest") === "1") selftest();
   }
