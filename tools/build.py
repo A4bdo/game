@@ -58,7 +58,7 @@ def inline_photo(m):
     f = root / m.group(0)
     return data_uri(f) if f.exists() else m.group(0)
 
-for _pat in (r'url\("backdrop\.jpg"\)', r'url\("hero-stage\.jpg"\)', "assets/hero-stage\\.jpg"):
+for _pat in (r'url\("backdrop\.webp"\)', r'url\("hero-stage\.webp"\)', "assets/hero-stage\\.webp"):
     css = re.sub(_pat, inline_photo, css)
     html = re.sub(_pat, inline_photo, html)
 
